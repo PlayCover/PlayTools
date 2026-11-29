@@ -1,0 +1,356 @@
+{
+  "case" : "key_rsa_permanent",
+  "steps" : [
+    {
+      "op" : "createRandomKey",
+      "result" : {
+        "$key" : {
+          "bsiz" : 2048,
+          "kcls" : "1",
+          "type" : "42"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "asen" : 0,
+        "atag" : {
+          "$data" : "6b65795f7273615f7065726d616e656e74"
+        },
+        "bsiz" : 2048,
+        "cdat" : {
+          "$date" : "*"
+        },
+        "crtr" : 0,
+        "decr" : 1,
+        "drve" : 0,
+        "edat" : {
+          "$date" : "*"
+        },
+        "encr" : 0,
+        "esiz" : 2048,
+        "extr" : 1,
+        "kcls" : 1,
+        "klbl" : {
+          "$id" : "klbl#1"
+        },
+        "labl" : "my key",
+        "mdat" : {
+          "$date" : "*"
+        },
+        "modi" : 1,
+        "musr" : {
+          "$data" : ""
+        },
+        "next" : 0,
+        "pdmn" : "ak",
+        "perm" : 1,
+        "priv" : 1,
+        "sdat" : {
+          "$date" : "*"
+        },
+        "sens" : 0,
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "sign" : 1,
+        "snrc" : 0,
+        "sync" : 0,
+        "tomb" : 0,
+        "type" : 42,
+        "unwp" : 1,
+        "vrfy" : 0,
+        "vyrc" : 0,
+        "wrap" : 0
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "$key" : {
+          "bsiz" : 2048,
+          "kcls" : "1",
+          "type" : "42"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "$keydata" : "*"
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "asen" : 0,
+        "atag" : {
+          "$data" : "6b65795f7273615f7065726d616e656e74"
+        },
+        "bsiz" : 2048,
+        "cdat" : {
+          "$date" : "*"
+        },
+        "crtr" : 0,
+        "decr" : 1,
+        "drve" : 0,
+        "edat" : {
+          "$date" : "*"
+        },
+        "encr" : 0,
+        "esiz" : 2048,
+        "extr" : 1,
+        "kcls" : 1,
+        "klbl" : {
+          "$id" : "klbl#1"
+        },
+        "labl" : "my key",
+        "mdat" : {
+          "$date" : "*"
+        },
+        "modi" : 1,
+        "musr" : {
+          "$data" : ""
+        },
+        "next" : 0,
+        "pdmn" : "ak",
+        "perm" : 1,
+        "priv" : 1,
+        "sdat" : {
+          "$date" : "*"
+        },
+        "sens" : 0,
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "sign" : 1,
+        "snrc" : 0,
+        "sync" : 0,
+        "tomb" : 0,
+        "type" : 42,
+        "unwp" : 1,
+        "vrfy" : 0,
+        "vyrc" : 0,
+        "wrap" : 0
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "asen" : 0,
+        "atag" : {
+          "$data" : "6b65795f7273615f7065726d616e656e74"
+        },
+        "bsiz" : 2048,
+        "cdat" : {
+          "$date" : "*"
+        },
+        "crtr" : 0,
+        "decr" : 1,
+        "drve" : 0,
+        "edat" : {
+          "$date" : "*"
+        },
+        "encr" : 0,
+        "esiz" : 2048,
+        "extr" : 1,
+        "kcls" : 1,
+        "klbl" : {
+          "$id" : "klbl#1"
+        },
+        "labl" : "my key",
+        "mdat" : {
+          "$date" : "*"
+        },
+        "modi" : 1,
+        "musr" : {
+          "$data" : ""
+        },
+        "next" : 0,
+        "pdmn" : "ak",
+        "perm" : 1,
+        "priv" : 1,
+        "sdat" : {
+          "$date" : "*"
+        },
+        "sens" : 0,
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "sign" : 1,
+        "snrc" : 0,
+        "sync" : 0,
+        "tomb" : 0,
+        "type" : 42,
+        "unwp" : 1,
+        "vrfy" : 0,
+        "vyrc" : 0,
+        "wrap" : 0
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "asen" : 0,
+        "atag" : {
+          "$data" : "6b65795f7273615f7065726d616e656e74"
+        },
+        "bsiz" : 2048,
+        "cdat" : {
+          "$date" : "*"
+        },
+        "class" : "keys",
+        "crtr" : 0,
+        "decr" : 1,
+        "drve" : 0,
+        "edat" : {
+          "$date" : "*"
+        },
+        "encr" : 0,
+        "esiz" : 2048,
+        "extr" : 1,
+        "kcls" : 1,
+        "klbl" : {
+          "$id" : "klbl#1"
+        },
+        "labl" : "my key",
+        "mdat" : {
+          "$date" : "*"
+        },
+        "modi" : 1,
+        "musr" : {
+          "$data" : ""
+        },
+        "next" : 0,
+        "pdmn" : "ak",
+        "perm" : 1,
+        "priv" : 1,
+        "sdat" : {
+          "$date" : "*"
+        },
+        "sens" : 0,
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "sign" : 1,
+        "snrc" : 0,
+        "sync" : 0,
+        "tomb" : 0,
+        "type" : 42,
+        "unwp" : 1,
+        "UUID" : {
+          "$uuid" : "*"
+        },
+        "v_Data" : {
+          "$keydata" : "*"
+        },
+        "v_PersistentRef" : {
+          "$pref" : "*"
+        },
+        "v_Ref" : {
+          "$key" : {
+            "bsiz" : 2048,
+            "kcls" : "1",
+            "type" : "42"
+          }
+        },
+        "vrfy" : 0,
+        "vyrc" : 0,
+        "wrap" : 0
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "asen" : 0,
+          "atag" : {
+            "$data" : "6b65795f7273615f7065726d616e656e74"
+          },
+          "bsiz" : 2048,
+          "cdat" : {
+            "$date" : "*"
+          },
+          "crtr" : 0,
+          "decr" : 1,
+          "drve" : 0,
+          "edat" : {
+            "$date" : "*"
+          },
+          "encr" : 0,
+          "esiz" : 2048,
+          "extr" : 1,
+          "kcls" : 1,
+          "klbl" : {
+            "$id" : "klbl#1"
+          },
+          "labl" : "my key",
+          "mdat" : {
+            "$date" : "*"
+          },
+          "modi" : 1,
+          "musr" : {
+            "$data" : ""
+          },
+          "next" : 0,
+          "pdmn" : "ak",
+          "perm" : 1,
+          "priv" : 1,
+          "sdat" : {
+            "$date" : "*"
+          },
+          "sens" : 0,
+          "sha1" : {
+            "$id" : "sha1#1"
+          },
+          "sign" : 1,
+          "snrc" : 0,
+          "sync" : 0,
+          "tomb" : 0,
+          "type" : 42,
+          "unwp" : 1,
+          "vrfy" : 0,
+          "vyrc" : 0,
+          "wrap" : 0
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "status" : -25300
+    },
+    {
+      "op" : "copy",
+      "status" : -25300
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "case" : "errors",
+  "steps" : [
+    {
+      "op" : "add",
+      "status" : -50
+    },
+    {
+      "op" : "add",
+      "status" : -25306
+    },
+    {
+      "op" : "copy",
+      "status" : -50
+    },
+    {
+      "op" : "delete",
+      "status" : -50
+    },
+    {
+      "op" : "copy",
+      "status" : -25300
+    }
+  ]
+}

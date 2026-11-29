@@ -1,0 +1,928 @@
+{
+  "case" : "genp_return_combos",
+  "steps" : [
+    {
+      "op" : "add",
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "$data" : "736563726574"
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "acct" : "a",
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "cdat" : {
+          "$date" : "*"
+        },
+        "mdat" : {
+          "$date" : "*"
+        },
+        "musr" : {
+          "$data" : ""
+        },
+        "pdmn" : "ak",
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "svce" : "s",
+        "sync" : 0,
+        "tomb" : 0
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "$cftype" : "SecKeychainItem"
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "$pref" : "*"
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "acct" : "a",
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "cdat" : {
+          "$date" : "*"
+        },
+        "mdat" : {
+          "$date" : "*"
+        },
+        "musr" : {
+          "$data" : ""
+        },
+        "pdmn" : "ak",
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "svce" : "s",
+        "sync" : 0,
+        "tomb" : 0,
+        "v_Data" : {
+          "$data" : "736563726574"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "acct" : "a",
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "cdat" : {
+          "$date" : "*"
+        },
+        "class" : "genp",
+        "mdat" : {
+          "$date" : "*"
+        },
+        "musr" : {
+          "$data" : ""
+        },
+        "pdmn" : "ak",
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "svce" : "s",
+        "sync" : 0,
+        "tomb" : 0,
+        "UUID" : {
+          "$uuid" : "*"
+        },
+        "v_Data" : {
+          "$data" : "736563726574"
+        },
+        "v_Ref" : {
+          "$cftype" : "SecKeychainItem"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$data" : "310c300a0c0470726f740c02616b"
+        },
+        "acct" : "a",
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "cdat" : {
+          "$date" : "*"
+        },
+        "mdat" : {
+          "$date" : "*"
+        },
+        "musr" : {
+          "$data" : ""
+        },
+        "pdmn" : "ak",
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "svce" : "s",
+        "sync" : 0,
+        "tomb" : 0,
+        "v_Data" : {
+          "$data" : "736563726574"
+        },
+        "v_PersistentRef" : {
+          "$pref" : "*"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "acct" : "a",
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "cdat" : {
+          "$date" : "*"
+        },
+        "class" : "genp",
+        "mdat" : {
+          "$date" : "*"
+        },
+        "musr" : {
+          "$data" : ""
+        },
+        "pdmn" : "ak",
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "svce" : "s",
+        "sync" : 0,
+        "tomb" : 0,
+        "UUID" : {
+          "$uuid" : "*"
+        },
+        "v_Ref" : {
+          "$cftype" : "SecKeychainItem"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "acct" : "a",
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "cdat" : {
+          "$date" : "*"
+        },
+        "mdat" : {
+          "$date" : "*"
+        },
+        "musr" : {
+          "$data" : ""
+        },
+        "pdmn" : "ak",
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "svce" : "s",
+        "sync" : 0,
+        "tomb" : 0,
+        "v_PersistentRef" : {
+          "$pref" : "*"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "acct" : "a",
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "cdat" : {
+          "$date" : "*"
+        },
+        "class" : "genp",
+        "mdat" : {
+          "$date" : "*"
+        },
+        "musr" : {
+          "$data" : ""
+        },
+        "pdmn" : "ak",
+        "persistref" : {
+          "$pref" : "*"
+        },
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "svce" : "s",
+        "sync" : 0,
+        "tomb" : 0,
+        "UUID" : {
+          "$uuid" : "*"
+        },
+        "v_PersistentRef" : {
+          "$pref" : "*"
+        },
+        "v_Ref" : {
+          "$cftype" : "SecKeychainItem"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "acct" : "a",
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "cdat" : {
+          "$date" : "*"
+        },
+        "class" : "genp",
+        "mdat" : {
+          "$date" : "*"
+        },
+        "musr" : {
+          "$data" : ""
+        },
+        "pdmn" : "ak",
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "svce" : "s",
+        "sync" : 0,
+        "tomb" : 0,
+        "UUID" : {
+          "$uuid" : "*"
+        },
+        "v_Data" : {
+          "$data" : "736563726574"
+        },
+        "v_Ref" : {
+          "$cftype" : "SecKeychainItem"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "acct" : "a",
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "cdat" : {
+          "$date" : "*"
+        },
+        "mdat" : {
+          "$date" : "*"
+        },
+        "musr" : {
+          "$data" : ""
+        },
+        "pdmn" : "ak",
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "svce" : "s",
+        "sync" : 0,
+        "tomb" : 0,
+        "v_Data" : {
+          "$data" : "736563726574"
+        },
+        "v_PersistentRef" : {
+          "$pref" : "*"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "acct" : "a",
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "cdat" : {
+          "$date" : "*"
+        },
+        "class" : "genp",
+        "mdat" : {
+          "$date" : "*"
+        },
+        "musr" : {
+          "$data" : ""
+        },
+        "pdmn" : "ak",
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "svce" : "s",
+        "sync" : 0,
+        "tomb" : 0,
+        "UUID" : {
+          "$uuid" : "*"
+        },
+        "v_Data" : {
+          "$data" : "736563726574"
+        },
+        "v_PersistentRef" : {
+          "$pref" : "*"
+        },
+        "v_Ref" : {
+          "$cftype" : "SecKeychainItem"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "acct" : "a",
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "cdat" : {
+          "$date" : "*"
+        },
+        "class" : "genp",
+        "mdat" : {
+          "$date" : "*"
+        },
+        "musr" : {
+          "$data" : ""
+        },
+        "pdmn" : "ak",
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "svce" : "s",
+        "sync" : 0,
+        "tomb" : 0,
+        "UUID" : {
+          "$uuid" : "*"
+        },
+        "v_PersistentRef" : {
+          "$pref" : "*"
+        },
+        "v_Ref" : {
+          "$cftype" : "SecKeychainItem"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "acct" : "a",
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "cdat" : {
+          "$date" : "*"
+        },
+        "class" : "genp",
+        "mdat" : {
+          "$date" : "*"
+        },
+        "musr" : {
+          "$data" : ""
+        },
+        "pdmn" : "ak",
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "svce" : "s",
+        "sync" : 0,
+        "tomb" : 0,
+        "UUID" : {
+          "$uuid" : "*"
+        },
+        "v_Data" : {
+          "$data" : "736563726574"
+        },
+        "v_PersistentRef" : {
+          "$pref" : "*"
+        },
+        "v_Ref" : {
+          "$cftype" : "SecKeychainItem"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "$data" : "736563726574"
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "a",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#1"
+          },
+          "svce" : "s",
+          "sync" : 0,
+          "tomb" : 0
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "$cftype" : "SecKeychainItem"
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "$pref" : "*"
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "a",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#1"
+          },
+          "svce" : "s",
+          "sync" : 0,
+          "tomb" : 0,
+          "v_Data" : {
+            "$data" : "736563726574"
+          }
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "a",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "class" : "genp",
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#1"
+          },
+          "svce" : "s",
+          "sync" : 0,
+          "tomb" : 0,
+          "UUID" : {
+            "$uuid" : "*"
+          },
+          "v_Data" : {
+            "$data" : "736563726574"
+          },
+          "v_Ref" : {
+            "$cftype" : "SecKeychainItem"
+          }
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$data" : "310c300a0c0470726f740c02616b"
+          },
+          "acct" : "a",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#1"
+          },
+          "svce" : "s",
+          "sync" : 0,
+          "tomb" : 0,
+          "v_Data" : {
+            "$data" : "736563726574"
+          },
+          "v_PersistentRef" : {
+            "$pref" : "*"
+          }
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "a",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "class" : "genp",
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#1"
+          },
+          "svce" : "s",
+          "sync" : 0,
+          "tomb" : 0,
+          "UUID" : {
+            "$uuid" : "*"
+          },
+          "v_Ref" : {
+            "$cftype" : "SecKeychainItem"
+          }
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "a",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#1"
+          },
+          "svce" : "s",
+          "sync" : 0,
+          "tomb" : 0,
+          "v_PersistentRef" : {
+            "$pref" : "*"
+          }
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "a",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "class" : "genp",
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "persistref" : {
+            "$pref" : "*"
+          },
+          "sha1" : {
+            "$id" : "sha1#1"
+          },
+          "svce" : "s",
+          "sync" : 0,
+          "tomb" : 0,
+          "UUID" : {
+            "$uuid" : "*"
+          },
+          "v_PersistentRef" : {
+            "$pref" : "*"
+          },
+          "v_Ref" : {
+            "$cftype" : "SecKeychainItem"
+          }
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "a",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "class" : "genp",
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#1"
+          },
+          "svce" : "s",
+          "sync" : 0,
+          "tomb" : 0,
+          "UUID" : {
+            "$uuid" : "*"
+          },
+          "v_Data" : {
+            "$data" : "736563726574"
+          },
+          "v_Ref" : {
+            "$cftype" : "SecKeychainItem"
+          }
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "a",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#1"
+          },
+          "svce" : "s",
+          "sync" : 0,
+          "tomb" : 0,
+          "v_Data" : {
+            "$data" : "736563726574"
+          },
+          "v_PersistentRef" : {
+            "$pref" : "*"
+          }
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "a",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "class" : "genp",
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#1"
+          },
+          "svce" : "s",
+          "sync" : 0,
+          "tomb" : 0,
+          "UUID" : {
+            "$uuid" : "*"
+          },
+          "v_Data" : {
+            "$data" : "736563726574"
+          },
+          "v_PersistentRef" : {
+            "$pref" : "*"
+          },
+          "v_Ref" : {
+            "$cftype" : "SecKeychainItem"
+          }
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "a",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "class" : "genp",
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#1"
+          },
+          "svce" : "s",
+          "sync" : 0,
+          "tomb" : 0,
+          "UUID" : {
+            "$uuid" : "*"
+          },
+          "v_PersistentRef" : {
+            "$pref" : "*"
+          },
+          "v_Ref" : {
+            "$cftype" : "SecKeychainItem"
+          }
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "a",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "class" : "genp",
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#1"
+          },
+          "svce" : "s",
+          "sync" : 0,
+          "tomb" : 0,
+          "UUID" : {
+            "$uuid" : "*"
+          },
+          "v_Data" : {
+            "$data" : "736563726574"
+          },
+          "v_PersistentRef" : {
+            "$pref" : "*"
+          },
+          "v_Ref" : {
+            "$cftype" : "SecKeychainItem"
+          }
+        }
+      ],
+      "status" : 0
+    }
+  ]
+}

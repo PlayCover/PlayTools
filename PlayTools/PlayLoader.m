@@ -6,12 +6,20 @@
 #include <Foundation/Foundation.h>
 #include <errno.h>
 #include <sys/sysctl.h>
+#include <sys/stat.h>
+#include <pthread.h>
 
 #import "PlayLoader.h"
 #import <PlayTools/PlayTools-Swift.h>
 #import <sys/utsname.h>
 #import "NSObject+Swizzle.h"
 #import <dlfcn.h>
+#import <CommonCrypto/CommonDigest.h>
+#import <mach-o/dyld.h>
+#import <mach-o/loader.h>
+#import <mach/mach.h>
+
+@import PlayChain;
 
 @import MachO;
 
@@ -107,104 +115,117 @@ DYLD_INTERPOSE(pt_uname, uname)
 DYLD_INTERPOSE(pt_sysctlbyname, sysctlbyname)
 DYLD_INTERPOSE(pt_sysctl, sysctl)
 
-// Interpose Apple Keychain functions (SecItemCopyMatching, SecItemAdd, SecItemUpdate, SecItemDelete)
-// This allows us to intercept keychain requests and return our own data
+// Interpose Apple Keychain functions. With PlayChain on, they go to the PlayChain core (PlayChain/),
+// which is linked statically into this image, so its own Security calls reach the real API.
 
-// Use the implementations from PlayKeychain
+#define PC_DEBUG(...) do { if ([[PlaySettings shared] playChainDebugging]) NSLog(@"PC-DEBUG: " __VA_ARGS__); } while (0)
+
+static void pt_playchain_log(const char *msg) {
+    NSLog(@"PC-DEBUG: %s", msg);
+}
+
+// A stable, made-up team prefix for the default access group: apps that split `agrp` to find their
+// team ID still get a well-formed one. The IPA's real prefix isn't available after re-signing.
+static NSString *pt_playchain_default_group(NSString *bundleID) {
+    static const char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    const char *utf8 = bundleID.UTF8String;
+    uint8_t digest[CC_SHA256_DIGEST_LENGTH];
+    CC_SHA256(utf8, (CC_LONG)strlen(utf8), digest);
+    char prefix[11] = {0};
+    for (int i = 0; i < 10; i++) prefix[i] = alphabet[digest[i] % 32];
+    return [NSString stringWithFormat:@"%s.%@", prefix, bundleID];
+}
+
+// Configured on first use rather than at load, since keychain calls can arrive before PlayTools' setup.
+static void pt_playchain_configure(void) {
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        NSString *bundleID = NSBundle.mainBundle.bundleIdentifier ?: @"Shared";
+        // Fresh database next to the old <bundle>.db, which is left untouched.
+        NSString *path = [NSString stringWithFormat:@"/Users/%@/Library/Containers/io.playcover.PlayCover/PlayChain/%@.v2.db",
+                          NSUserName(), bundleID];
+        NSString *group = pt_playchain_default_group(bundleID);
+        pc_config_t config = {
+            .db_path = path.fileSystemRepresentation,
+            .default_group = (__bridge CFStringRef)group,
+            .groups = NULL,
+            .log = [[PlaySettings shared] playChainDebugging] ? pt_playchain_log : NULL,
+        };
+        pc_configure(&config);
+    });
+}
+
 static OSStatus pt_SecItemCopyMatching(CFDictionaryRef query, CFTypeRef *result) {
-    OSStatus retval;
+    OSStatus status;
     if ([[PlaySettings shared] playChain]) {
-        retval = [PlayKeychain copyMatching:(__bridge NSDictionary * _Nonnull)(query) result:result];
+        pt_playchain_configure();
+        status = pc_SecItemCopyMatching(query, result);
     } else {
-        retval = SecItemCopyMatching(query, result);
+        status = SecItemCopyMatching(query, result);
     }
-    if (result != NULL) {
-        if ([[PlaySettings shared] playChainDebugging]) {
-            [PlayKeychain debugLogger:[NSString stringWithFormat:@"SecItemCopyMatching: %@", query]];
-            [PlayKeychain debugLogger:[NSString stringWithFormat:@"SecItemCopyMatching result: %@", *result]];
-        }
-    }
-    return retval;
+    PC_DEBUG(@"SecItemCopyMatching %@ → %d, %@", query, (int)status, result ? (__bridge id)*result : nil);
+    return status;
 }
 
 static OSStatus pt_SecItemAdd(CFDictionaryRef attributes, CFTypeRef *result) {
-    OSStatus retval;
+    OSStatus status;
     if ([[PlaySettings shared] playChain]) {
-        retval = [PlayKeychain add:(__bridge NSDictionary * _Nonnull)(attributes) result:result];
+        pt_playchain_configure();
+        status = pc_SecItemAdd(attributes, result);
     } else {
-        retval = SecItemAdd(attributes, result);
+        status = SecItemAdd(attributes, result);
     }
-    if (result != NULL) {
-        if ([[PlaySettings shared] playChainDebugging]) {
-            [PlayKeychain debugLogger: [NSString stringWithFormat:@"SecItemAdd: %@", attributes]];
-            [PlayKeychain debugLogger: [NSString stringWithFormat:@"SecItemAdd result: %@", *result]];
-        }
-    }
-    return retval;
+    PC_DEBUG(@"SecItemAdd %@ → %d, %@", attributes, (int)status, result ? (__bridge id)*result : nil);
+    return status;
 }
 
 static OSStatus pt_SecItemUpdate(CFDictionaryRef query, CFDictionaryRef attributesToUpdate) {
-    OSStatus retval;
+    OSStatus status;
     if ([[PlaySettings shared] playChain]) {
-        retval = [PlayKeychain update:(__bridge NSDictionary * _Nonnull)(query) attributesToUpdate:(__bridge NSDictionary * _Nonnull)(attributesToUpdate)];
+        pt_playchain_configure();
+        status = pc_SecItemUpdate(query, attributesToUpdate);
     } else {
-        retval = SecItemUpdate(query, attributesToUpdate);
+        status = SecItemUpdate(query, attributesToUpdate);
     }
-    if (attributesToUpdate != NULL) {
-        if ([[PlaySettings shared] playChainDebugging]) {
-            [PlayKeychain debugLogger: [NSString stringWithFormat:@"SecItemUpdate: %@", query]];
-            [PlayKeychain debugLogger: [NSString stringWithFormat:@"SecItemUpdate attributesToUpdate: %@", attributesToUpdate]];
-        }
-    }
-    return retval;
-
+    PC_DEBUG(@"SecItemUpdate %@ with %@ → %d", query, attributesToUpdate, (int)status);
+    return status;
 }
 
 static OSStatus pt_SecItemDelete(CFDictionaryRef query) {
-    OSStatus retval;
+    OSStatus status;
     if ([[PlaySettings shared] playChain]) {
-        retval = [PlayKeychain delete:(__bridge NSDictionary * _Nonnull)(query)];
+        pt_playchain_configure();
+        status = pc_SecItemDelete(query);
     } else {
-        retval = SecItemDelete(query);
+        status = SecItemDelete(query);
     }
-    if ([[PlaySettings shared] playChainDebugging]) {
-        [PlayKeychain debugLogger: [NSString stringWithFormat:@"SecItemDelete: %@", query]];
-    }
-    return retval;
+    PC_DEBUG(@"SecItemDelete %@ → %d", query, (int)status);
+    return status;
 }
 
 static SecKeyRef pt_SecKeyCreateRandomKey(CFDictionaryRef parameters, CFErrorRef *error) {
-    SecKeyRef result;
+    SecKeyRef key;
     if ([[PlaySettings shared] playChain]) {
-        result = [PlayKeychain keyCreateRandomKey:(__bridge NSDictionary * _Nonnull)(parameters) error:error];
+        pt_playchain_configure();
+        key = pc_SecKeyCreateRandomKey(parameters, error);
     } else {
-        result = SecKeyCreateRandomKey(parameters, (void *)error);
+        key = SecKeyCreateRandomKey(parameters, error);
     }
-    
-        if ([[PlaySettings shared] playChainDebugging]) {
-            [PlayKeychain debugLogger: [NSString stringWithFormat:@"SecKeyCreateRandomKey: %@", parameters]];
-            [PlayKeychain debugLogger: [NSString stringWithFormat:@"SecKeyCreateRandomKey result: %@", result]];
-        }
-    
-    return result;
+    PC_DEBUG(@"SecKeyCreateRandomKey %@ → %@", parameters, (__bridge id)key);
+    return key;
 }
 
 // Deprecated, but some apps might still use it.
 static OSStatus pt_SecKeyGeneratePair(CFDictionaryRef parameters, SecKeyRef *publicKey, SecKeyRef *privateKey) {
-    OSStatus retval;
+    OSStatus status;
     if ([[PlaySettings shared] playChain]) {
-        retval = [PlayKeychain keyGeneratePair:(__bridge NSDictionary * _Nonnull)(parameters) publicKey:(void *)publicKey privateKey:(void *)privateKey];
+        pt_playchain_configure();
+        status = pc_SecKeyGeneratePair(parameters, publicKey, privateKey);
     } else {
-        retval = SecKeyGeneratePair(parameters, (void *)publicKey, (void *)privateKey);
+        status = SecKeyGeneratePair(parameters, publicKey, privateKey);
     }
-    
-    if ([[PlaySettings shared] playChainDebugging]) {
-        [PlayKeychain debugLogger: [NSString stringWithFormat:@"SecKeyGeneratePair: %@", parameters]];
-        [PlayKeychain debugLogger: [NSString stringWithFormat:@"SecKeyGeneratePair public key result: %@", publicKey != NULL ? *publicKey : nil]];
-        [PlayKeychain debugLogger: [NSString stringWithFormat:@"SecKeyGeneratePair private key result: %@", privateKey != NULL ? *privateKey : nil]];
-    }
-    
-    return retval;
+    PC_DEBUG(@"SecKeyGeneratePair %@ → %d", parameters, (int)status);
+    return status;
 }
 
 DYLD_INTERPOSE(pt_SecItemCopyMatching, SecItemCopyMatching)
@@ -213,6 +234,41 @@ DYLD_INTERPOSE(pt_SecItemUpdate, SecItemUpdate)
 DYLD_INTERPOSE(pt_SecItemDelete, SecItemDelete)
 DYLD_INTERPOSE(pt_SecKeyCreateRandomKey, SecKeyCreateRandomKey)
 DYLD_INTERPOSE(pt_SecKeyGeneratePair, SecKeyGeneratePair)
+
+// iOS-only memory entitlements have no macOS meaning (no jetsam limit to raise), so claim them.
+// SecTask isn't in the iOS SDK headers but Security exports it.
+typedef struct CF_BRIDGED_TYPE(id) __SecTask *SecTaskRef;
+CFTypeRef SecTaskCopyValueForEntitlement(SecTaskRef task, CFStringRef entitlement, CFErrorRef *error);
+CFDictionaryRef SecTaskCopyValuesForEntitlements(SecTaskRef task, CFArrayRef entitlements, CFErrorRef *error);
+
+static bool pt_isSpoofedEntitlement(CFStringRef key) {
+    return key && (CFEqual(key, CFSTR("com.apple.developer.kernel.increased-memory-limit")) ||
+                   CFEqual(key, CFSTR("com.apple.developer.kernel.extended-virtual-addressing")));
+}
+
+static CFTypeRef pt_SecTaskCopyValueForEntitlement(SecTaskRef task, CFStringRef entitlement, CFErrorRef *error) {
+    if (pt_isSpoofedEntitlement(entitlement)) return kCFBooleanTrue; // CFBoolean constants ignore retain/release
+    return SecTaskCopyValueForEntitlement(task, entitlement, error);
+}
+
+static CFDictionaryRef pt_SecTaskCopyValuesForEntitlements(SecTaskRef task, CFArrayRef entitlements, CFErrorRef *error) {
+    CFDictionaryRef real = SecTaskCopyValuesForEntitlements(task, entitlements, error);
+    if (!entitlements) return real;
+    CFMutableDictionaryRef out = real ? CFDictionaryCreateMutableCopy(NULL, 0, real)
+        : CFDictionaryCreateMutable(NULL, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    bool hadReal = real != NULL;
+    if (real) CFRelease(real);
+    for (CFIndex i = 0; i < CFArrayGetCount(entitlements); i++) {
+        CFStringRef key = CFArrayGetValueAtIndex(entitlements, i);
+        if (pt_isSpoofedEntitlement(key)) CFDictionarySetValue(out, key, kCFBooleanTrue);
+    }
+    if (!hadReal && !CFDictionaryGetCount(out)) { CFRelease(out); return NULL; } // keep the real failure as-is
+    if (error && *error) { CFRelease(*error); *error = NULL; }
+    return out;
+}
+
+DYLD_INTERPOSE(pt_SecTaskCopyValueForEntitlement, SecTaskCopyValueForEntitlement)
+DYLD_INTERPOSE(pt_SecTaskCopyValuesForEntitlements, SecTaskCopyValuesForEntitlements)
 
 static uint8_t ue_status = 0;
 
@@ -327,9 +383,31 @@ DYLD_INTERPOSE(pt_rename, rename)
 DYLD_INTERPOSE(pt_unlink, unlink)
 DYLD_INTERPOSE(pt_usleep, usleep)
 
+static void patchCryptid(void) {
+    const struct mach_header_64 *mh = (const struct mach_header_64 *)_dyld_get_image_header(0);
+    if (!mh || mh->magic != MH_MAGIC_64) return;
+    const uint8_t *p = (const uint8_t *)(mh + 1);
+    for (uint32_t i = 0; i < mh->ncmds; i++, p += ((const struct load_command *)p)->cmdsize) {
+        if (((const struct load_command *)p)->cmd != LC_ENCRYPTION_INFO_64) continue;
+        struct encryption_info_command_64 *eic = (struct encryption_info_command_64 *)p;
+        if (eic->cryptid) return;
+        vm_address_t addr = (vm_address_t)&eic->cryptid;
+        kern_return_t kr = vm_protect(mach_task_self(), addr, sizeof(eic->cryptid), false,
+                                      VM_PROT_READ | VM_PROT_WRITE | VM_PROT_COPY);
+        if (kr != KERN_SUCCESS) {
+            NSLog(@"[PlayTools] cryptid patch: vm_protect failed %#x", kr);
+            return;
+        }
+        eic->cryptid = 1;
+        vm_protect(mach_task_self(), addr, sizeof(eic->cryptid), false, VM_PROT_READ | VM_PROT_EXECUTE);
+        return;
+    }
+}
+
 @implementation PlayLoader
 
 static void __attribute__((constructor)) initialize(void) {
+    patchCryptid();
     [PlayCover launch];
     
     if (ue_status == 0) {
@@ -339,7 +417,7 @@ static void __attribute__((constructor)) initialize(void) {
     }
     
     if (ue_status == 2) {
-        [PlayKeychain debugLogger: [NSString stringWithFormat:@"UnrealEngine Hooked"]];
+        PC_DEBUG(@"UnrealEngine Hooked");
     }
 
     if ([[PlaySettings shared] blockSleepSpamming]) {

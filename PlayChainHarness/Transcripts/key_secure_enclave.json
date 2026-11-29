@@ -1,0 +1,81 @@
+{
+  "case" : "key_secure_enclave",
+  "steps" : [
+    {
+      "op" : "createRandomKey",
+      "result" : {
+        "$key" : {
+          "bsiz" : 256,
+          "kcls" : "1",
+          "type" : "73"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "$key" : {
+          "bsiz" : 256,
+          "kcls" : "1",
+          "type" : "73"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "atag" : {
+          "$data" : "7365"
+        },
+        "bsiz" : 256,
+        "cdat" : {
+          "$date" : "*"
+        },
+        "crtr" : 0,
+        "decr" : 0,
+        "drve" : 1,
+        "edat" : {
+          "$date" : "*"
+        },
+        "encr" : 0,
+        "esiz" : 256,
+        "extr" : 0,
+        "kcls" : 1,
+        "klbl" : {
+          "$id" : "klbl#1"
+        },
+        "mdat" : {
+          "$date" : "*"
+        },
+        "modi" : 0,
+        "musr" : {
+          "$data" : ""
+        },
+        "next" : 1,
+        "pdmn" : "dk",
+        "perm" : 1,
+        "priv" : 1,
+        "sdat" : {
+          "$date" : "*"
+        },
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "sign" : 1,
+        "sync" : 0,
+        "tkid" : "com.apple.setoken",
+        "tomb" : 0,
+        "type" : 73,
+        "vrfy" : 0,
+        "wrap" : 0
+      },
+      "status" : 0
+    }
+  ]
+}

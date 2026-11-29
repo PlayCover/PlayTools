@@ -1,0 +1,92 @@
+{
+  "case" : "key_limit_all_refs",
+  "steps" : [
+    {
+      "op" : "createRandomKey",
+      "result" : {
+        "$key" : {
+          "bsiz" : 256,
+          "kcls" : "1",
+          "type" : "73"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "createRandomKey",
+      "result" : {
+        "$key" : {
+          "bsiz" : 256,
+          "kcls" : "1",
+          "type" : "73"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "createRandomKey",
+      "result" : {
+        "$key" : {
+          "bsiz" : 256,
+          "kcls" : "1",
+          "type" : "73"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "$key" : {
+            "bsiz" : 256,
+            "kcls" : "1",
+            "type" : "73"
+          }
+        },
+        {
+          "$key" : {
+            "bsiz" : 256,
+            "kcls" : "1",
+            "type" : "73"
+          }
+        },
+        {
+          "$key" : {
+            "bsiz" : 256,
+            "kcls" : "1",
+            "type" : "73"
+          }
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "$key" : {
+            "bsiz" : 256,
+            "kcls" : "1",
+            "type" : "73"
+          }
+        },
+        {
+          "$key" : {
+            "bsiz" : 256,
+            "kcls" : "1",
+            "type" : "73"
+          }
+        },
+        {
+          "$key" : {
+            "bsiz" : 256,
+            "kcls" : "1",
+            "type" : "73"
+          }
+        }
+      ],
+      "status" : 0
+    }
+  ]
+}

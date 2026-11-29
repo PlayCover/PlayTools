@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>steps</key>
+	<array>
+		<dict>
+			<key>dict</key>
+			<dict>
+				<key>acct</key>
+				<string>o'brien ñ 日本 "q"</string>
+				<key>class</key>
+				<string>genp</string>
+				<key>svce</key>
+				<string>s</string>
+				<key>v_Data</key>
+				<data>
+				c2VjcmV0
+				</data>
+			</dict>
+			<key>expect</key>
+			<integer>0</integer>
+			<key>op</key>
+			<string>add</string>
+		</dict>
+		<dict>
+			<key>dict</key>
+			<dict>
+				<key>acct</key>
+				<string>o'brien ñ 日本 "q"</string>
+				<key>class</key>
+				<string>genp</string>
+				<key>r_Attributes</key>
+				<true/>
+			</dict>
+			<key>expect</key>
+			<integer>0</integer>
+			<key>op</key>
+			<string>copy</string>
+		</dict>
+		<dict>
+			<key>dict</key>
+			<dict>
+				<key>acct</key>
+				<string>O'BRIEN Ñ 日本 "Q"</string>
+				<key>class</key>
+				<string>genp</string>
+				<key>r_Data</key>
+				<true/>
+			</dict>
+			<key>expect</key>
+			<integer>-25300</integer>
+			<key>op</key>
+			<string>copy</string>
+		</dict>
+		<dict>
+			<key>dict</key>
+			<dict>
+				<key>acct</key>
+				<string>O'BRIEN Ñ 日本 "Q"</string>
+				<key>class</key>
+				<string>genp</string>
+				<key>m_CaseInsensitive</key>
+				<true/>
+				<key>r_Data</key>
+				<true/>
+			</dict>
+			<key>op</key>
+			<string>copy</string>
+		</dict>
+		<dict>
+			<key>dict</key>
+			<dict>
+				<key>acct</key>
+				<string>o'brien</string>
+				<key>class</key>
+				<string>genp</string>
+				<key>r_Data</key>
+				<true/>
+			</dict>
+			<key>expect</key>
+			<integer>-25300</integer>
+			<key>op</key>
+			<string>copy</string>
+		</dict>
+	</array>
+</dict>
+</plist>
