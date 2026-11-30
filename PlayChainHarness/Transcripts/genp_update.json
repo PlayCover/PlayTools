@@ -1,0 +1,94 @@
+{
+  "case" : "genp_update",
+  "steps" : [
+    {
+      "op" : "add",
+      "status" : 0
+    },
+    {
+      "op" : "add",
+      "status" : 0
+    },
+    {
+      "op" : "update",
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "a1",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "labl" : "x",
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#1"
+          },
+          "svce" : "s",
+          "sync" : 0,
+          "tomb" : 0
+        },
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "a2",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "labl" : "x",
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#2"
+          },
+          "svce" : "s",
+          "sync" : 0,
+          "tomb" : 0
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "update",
+      "status" : -25303
+    },
+    {
+      "op" : "update",
+      "status" : -25303
+    },
+    {
+      "op" : "update",
+      "status" : -25300
+    },
+    {
+      "op" : "update",
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "$data" : "6e6577"
+      },
+      "status" : 0
+    }
+  ]
+}

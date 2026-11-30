@@ -1,0 +1,151 @@
+{
+  "case" : "key_delete_regenerate",
+  "steps" : [
+    {
+      "op" : "createRandomKey",
+      "result" : {
+        "$key" : {
+          "bsiz" : 256,
+          "kcls" : "1",
+          "type" : "73"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "asen" : 0,
+        "atag" : {
+          "$data" : "726567656e"
+        },
+        "bsiz" : 256,
+        "cdat" : {
+          "$date" : "*"
+        },
+        "crtr" : 0,
+        "decr" : 1,
+        "drve" : 1,
+        "edat" : {
+          "$date" : "*"
+        },
+        "encr" : 0,
+        "esiz" : 256,
+        "extr" : 1,
+        "kcls" : 1,
+        "klbl" : {
+          "$id" : "klbl#1"
+        },
+        "mdat" : {
+          "$date" : "*"
+        },
+        "modi" : 1,
+        "musr" : {
+          "$data" : ""
+        },
+        "next" : 0,
+        "pdmn" : "ak",
+        "perm" : 1,
+        "priv" : 1,
+        "sdat" : {
+          "$date" : "*"
+        },
+        "sens" : 0,
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "sign" : 1,
+        "snrc" : 0,
+        "sync" : 0,
+        "tomb" : 0,
+        "type" : 73,
+        "unwp" : 1,
+        "vrfy" : 0,
+        "vyrc" : 0,
+        "wrap" : 0
+      },
+      "status" : 0
+    },
+    {
+      "op" : "delete",
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "status" : -25300
+    },
+    {
+      "op" : "createRandomKey",
+      "result" : {
+        "$key" : {
+          "bsiz" : 256,
+          "kcls" : "1",
+          "type" : "73"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "asen" : 0,
+        "atag" : {
+          "$data" : "726567656e"
+        },
+        "bsiz" : 256,
+        "cdat" : {
+          "$date" : "*"
+        },
+        "crtr" : 0,
+        "decr" : 1,
+        "drve" : 1,
+        "edat" : {
+          "$date" : "*"
+        },
+        "encr" : 0,
+        "esiz" : 256,
+        "extr" : 1,
+        "kcls" : 1,
+        "klbl" : {
+          "$id" : "klbl#2"
+        },
+        "mdat" : {
+          "$date" : "*"
+        },
+        "modi" : 1,
+        "musr" : {
+          "$data" : ""
+        },
+        "next" : 0,
+        "pdmn" : "ak",
+        "perm" : 1,
+        "priv" : 1,
+        "sdat" : {
+          "$date" : "*"
+        },
+        "sens" : 0,
+        "sha1" : {
+          "$id" : "sha1#2"
+        },
+        "sign" : 1,
+        "snrc" : 0,
+        "sync" : 0,
+        "tomb" : 0,
+        "type" : 73,
+        "unwp" : 1,
+        "vrfy" : 0,
+        "vyrc" : 0,
+        "wrap" : 0
+      },
+      "status" : 0
+    }
+  ]
+}

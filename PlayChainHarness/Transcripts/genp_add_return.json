@@ -1,0 +1,80 @@
+{
+  "case" : "genp_add_return",
+  "steps" : [
+    {
+      "op" : "add",
+      "result" : {
+        "acct" : "r1",
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "cdat" : {
+          "$date" : "*"
+        },
+        "mdat" : {
+          "$date" : "*"
+        },
+        "pdmn" : "ak",
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "svce" : "s",
+        "sync" : 0
+      },
+      "status" : 0
+    },
+    {
+      "op" : "add",
+      "result" : {
+        "$data" : "736563726574"
+      },
+      "status" : 0
+    },
+    {
+      "op" : "add",
+      "result" : {
+        "$pref" : "*"
+      },
+      "status" : 0
+    },
+    {
+      "op" : "add",
+      "result" : {
+        "$cftype" : "SecKeychainItem"
+      },
+      "status" : 0
+    },
+    {
+      "op" : "add",
+      "result" : {
+        "acct" : "r5",
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "cdat" : {
+          "$date" : "*"
+        },
+        "mdat" : {
+          "$date" : "*"
+        },
+        "pdmn" : "ak",
+        "sha1" : {
+          "$id" : "sha1#2"
+        },
+        "svce" : "s",
+        "sync" : 0,
+        "v_Data" : {
+          "$data" : "736563726574"
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "add",
+      "status" : 0
+    },
+    {
+      "op" : "add",
+      "result" : {
+        "$data" : "736563726574"
+      },
+      "status" : 0
+    }
+  ]
+}

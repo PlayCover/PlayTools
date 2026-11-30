@@ -5,6 +5,8 @@ disabled_rules:
 excluded:
   - Carthage
   - Pods
+  - PlayChainHarness/.build
+  - PlayChain/.build
 
 identifier_name:
   allowed_symbols: ['_']

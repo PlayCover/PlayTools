@@ -1,0 +1,152 @@
+{
+  "case" : "key_generate_pair",
+  "steps" : [
+    {
+      "op" : "generatePair",
+      "result" : {
+        "priv" : {
+          "$key" : {
+            "bsiz" : 256,
+            "kcls" : "1",
+            "type" : "73"
+          }
+        },
+        "pub" : {
+          "$key" : {
+            "bsiz" : 256,
+            "kcls" : "0",
+            "type" : "73"
+          }
+        }
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "asen" : 0,
+        "atag" : {
+          "$data" : "706169722e70726976"
+        },
+        "bsiz" : 256,
+        "cdat" : {
+          "$date" : "*"
+        },
+        "crtr" : 0,
+        "decr" : 1,
+        "drve" : 1,
+        "edat" : {
+          "$date" : "*"
+        },
+        "encr" : 0,
+        "esiz" : 256,
+        "extr" : 1,
+        "kcls" : 1,
+        "klbl" : {
+          "$id" : "klbl#1"
+        },
+        "mdat" : {
+          "$date" : "*"
+        },
+        "modi" : 1,
+        "musr" : {
+          "$data" : ""
+        },
+        "next" : 0,
+        "pdmn" : "ak",
+        "perm" : 1,
+        "priv" : 1,
+        "sdat" : {
+          "$date" : "*"
+        },
+        "sens" : 0,
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "sign" : 1,
+        "snrc" : 0,
+        "sync" : 0,
+        "tomb" : 0,
+        "type" : 73,
+        "unwp" : 1,
+        "vrfy" : 0,
+        "vyrc" : 0,
+        "wrap" : 0
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "asen" : 0,
+        "atag" : {
+          "$data" : "706169722e707562"
+        },
+        "bsiz" : 256,
+        "cdat" : {
+          "$date" : "*"
+        },
+        "crtr" : 0,
+        "decr" : 0,
+        "drve" : 0,
+        "edat" : {
+          "$date" : "*"
+        },
+        "encr" : 1,
+        "esiz" : 256,
+        "extr" : 1,
+        "kcls" : 0,
+        "klbl" : {
+          "$id" : "klbl#1"
+        },
+        "mdat" : {
+          "$date" : "*"
+        },
+        "modi" : 1,
+        "musr" : {
+          "$data" : ""
+        },
+        "next" : 0,
+        "pdmn" : "ak",
+        "perm" : 1,
+        "priv" : 1,
+        "sdat" : {
+          "$date" : "*"
+        },
+        "sens" : 0,
+        "sha1" : {
+          "$id" : "sha1#2"
+        },
+        "sign" : 0,
+        "snrc" : 0,
+        "sync" : 0,
+        "tomb" : 0,
+        "type" : 73,
+        "unwp" : 0,
+        "vrfy" : 1,
+        "vyrc" : 0,
+        "wrap" : 1
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "$key" : {
+          "bsiz" : 256,
+          "kcls" : "0",
+          "type" : "73"
+        }
+      },
+      "status" : 0
+    }
+  ]
+}

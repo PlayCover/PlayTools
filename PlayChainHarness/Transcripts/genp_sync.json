@@ -1,0 +1,183 @@
+{
+  "case" : "genp_sync",
+  "steps" : [
+    {
+      "op" : "add",
+      "status" : 0
+    },
+    {
+      "op" : "add",
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "plain",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#1"
+          },
+          "svce" : "s",
+          "sync" : 0,
+          "tomb" : 0
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "synced",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#2"
+          },
+          "svce" : "s",
+          "sync" : 1,
+          "tomb" : 0
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "plain",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#1"
+          },
+          "svce" : "s",
+          "sync" : 0,
+          "tomb" : 0
+        },
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "synced",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#2"
+          },
+          "svce" : "s",
+          "sync" : 1,
+          "tomb" : 0
+        }
+      ],
+      "status" : 0
+    },
+    {
+      "op" : "add",
+      "status" : 0
+    },
+    {
+      "op" : "delete",
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : [
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "plain",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#3"
+          },
+          "svce" : "s",
+          "sync" : 1,
+          "tomb" : 0
+        },
+        {
+          "accc" : {
+            "$cftype" : "SecAccessControl"
+          },
+          "acct" : "synced",
+          "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+          "cdat" : {
+            "$date" : "*"
+          },
+          "mdat" : {
+            "$date" : "*"
+          },
+          "musr" : {
+            "$data" : ""
+          },
+          "pdmn" : "ak",
+          "sha1" : {
+            "$id" : "sha1#2"
+          },
+          "svce" : "s",
+          "sync" : 1,
+          "tomb" : 0
+        }
+      ],
+      "status" : 0
+    }
+  ]
+}

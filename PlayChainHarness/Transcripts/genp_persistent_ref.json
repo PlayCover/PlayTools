@@ -1,0 +1,54 @@
+{
+  "case" : "genp_persistent_ref",
+  "steps" : [
+    {
+      "op" : "add",
+      "result" : {
+        "$pref" : "*"
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "$data" : "736563726574"
+      },
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "result" : {
+        "accc" : {
+          "$cftype" : "SecAccessControl"
+        },
+        "acct" : "a",
+        "agrp" : "TEAMID.io.playcover.PlayChainRecorder",
+        "cdat" : {
+          "$date" : "*"
+        },
+        "mdat" : {
+          "$date" : "*"
+        },
+        "musr" : {
+          "$data" : ""
+        },
+        "pdmn" : "ak",
+        "sha1" : {
+          "$id" : "sha1#1"
+        },
+        "svce" : "s",
+        "sync" : 0,
+        "tomb" : 0
+      },
+      "status" : 0
+    },
+    {
+      "op" : "delete",
+      "status" : 0
+    },
+    {
+      "op" : "copy",
+      "status" : -25300
+    }
+  ]
+}

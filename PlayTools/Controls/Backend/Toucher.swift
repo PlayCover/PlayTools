@@ -26,9 +26,12 @@ class Toucher {
             if tid != nil {
                 return
             }
+            // No key window (focus or fullscreen transitions): drop the touch; tid stays nil so its
+            // moved/ended phases are ignored too.
+            guard let window = screen.keyWindow else { return }
             tid = -1
-            keyWindow = screen.keyWindow
-            keyView = keyWindow!.hitTest(point, with: nil)
+            keyWindow = window
+            keyView = window.hitTest(point, with: nil)
         } else if tid == nil {
             return
         }

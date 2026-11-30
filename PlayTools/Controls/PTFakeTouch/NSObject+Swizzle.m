@@ -201,6 +201,18 @@ __attribute__((visibility("hidden")))
     return @[];
 }
 
+// macOS 15+ shields ~/Library/Group Containers from apps without a provisioned application-groups
+// entitlement, which ad-hoc signed apps can't have; keep group data inside the app's own container.
+- (NSURL *)hook_containerURLForSecurityApplicationGroupIdentifier:(NSString *)groupIdentifier {
+    if (groupIdentifier.length == 0) {
+        return [self hook_containerURLForSecurityApplicationGroupIdentifier:groupIdentifier];
+    }
+    NSURL *url = [NSURL fileURLWithPath:[NSHomeDirectory() stringByAppendingPathComponent:@"Library/Group Containers"] isDirectory:YES];
+    url = [url URLByAppendingPathComponent:groupIdentifier isDirectory:YES];
+    [(NSFileManager *)self createDirectoryAtURL:url withIntermediateDirectories:YES attributes:nil error:nil];
+    return url;
+}
+
 + (void)hook_Unity_KeyboardDelegate_Initialize {
     @try {
         [self hook_Unity_KeyboardDelegate_Initialize];
@@ -337,6 +349,10 @@ bool menuWasCreated = false;
     // Set idiom to iPad
     // [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(userInterfaceIdiom) withMethod:@selector(hook_userInterfaceIdiom)];
     // [objc_getClass("UITraitCollection") swizzleInstanceMethod:@selector(userInterfaceIdiom) withMethod:@selector(hook_userInterfaceIdiom)];
+
+    if (@available(iOS 18.0, *)) {
+        [objc_getClass("NSFileManager") swizzleInstanceMethod:@selector(containerURLForSecurityApplicationGroupIdentifier:) withMethod:@selector(hook_containerURLForSecurityApplicationGroupIdentifier:)];
+    }
 
     [objc_getClass("VSSubscriptionRegistrationCenter") swizzleInstanceMethod:@selector(setCurrentSubscription:) withMethod:@selector(hook_setCurrentSubscription:)];
 

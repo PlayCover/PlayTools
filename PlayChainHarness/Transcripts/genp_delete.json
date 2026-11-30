@@ -1,0 +1,33 @@
+{
+  "case" : "genp_delete",
+  "steps" : [
+    {
+      "op" : "add",
+      "status" : 0
+    },
+    {
+      "op" : "add",
+      "status" : 0
+    },
+    {
+      "op" : "add",
+      "status" : 0
+    },
+    {
+      "op" : "delete",
+      "status" : 0
+    },
+    {
+      "op" : "delete",
+      "status" : -25300
+    },
+    {
+      "op" : "copy",
+      "status" : -25300
+    },
+    {
+      "op" : "delete",
+      "status" : -25300
+    }
+  ]
+}
