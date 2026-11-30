@@ -5,6 +5,8 @@
 
 #include <Foundation/Foundation.h>
 #include <errno.h>
+#include <stdatomic.h>
+#include <string.h>
 #include <sys/sysctl.h>
 
 #import "PlayLoader.h"
@@ -326,6 +328,33 @@ DYLD_INTERPOSE(pt_access, access)
 DYLD_INTERPOSE(pt_rename, rename)
 DYLD_INTERPOSE(pt_unlink, unlink)
 DYLD_INTERPOSE(pt_usleep, usleep)
+
+static _Atomic(void *) pt_ogles_handle = NULL;
+
+// Redirect gl* dlsym(RTLD_DEFAULT, ...) lookups to OpenGLES when loaded so macOS libGL.dylib does not shadow it.
+static void *pt_dlsym(void *handle, const char *symbol) {
+    if (handle == RTLD_DEFAULT && symbol != NULL && strncmp(symbol, "gl", 2) == 0) {
+        void *ogles = atomic_load_explicit(&pt_ogles_handle, memory_order_relaxed);
+        if (ogles == NULL) {
+            ogles = dlopen("/System/iOSSupport/System/Library/Frameworks/OpenGLES.framework/OpenGLES", RTLD_LAZY | RTLD_NOLOAD);
+            if (ogles == NULL) {
+                ogles = dlopen("/System/Library/Frameworks/OpenGLES.framework/OpenGLES", RTLD_LAZY | RTLD_NOLOAD);
+            }
+            if (ogles != NULL) {
+                atomic_store_explicit(&pt_ogles_handle, ogles, memory_order_relaxed);
+            }
+        }
+        if (ogles != NULL) {
+            void *sym = dlsym(ogles, symbol);
+            if (sym != NULL) {
+                return sym;
+            }
+        }
+    }
+    return dlsym(handle, symbol);
+}
+
+DYLD_INTERPOSE(pt_dlsym, dlsym)
 
 @implementation PlayLoader
 
