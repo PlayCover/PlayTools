@@ -210,6 +210,32 @@ __attribute__((visibility("hidden")))
     }
 }
 
+// Older iPad apps present popovers with no anchor: UIActionSheet -showInView:, or an
+// action-sheet UIAlertController without sourceView/barButtonItem. On Mac Catalyst,
+// UIKit throws NSGenericException from -presentationTransitionWillBegin and the app
+// dies. Give such popovers a centred, arrowless anchor in the presenting view instead.
+- (void) hook_popoverPresentationTransitionWillBegin {
+    UIPopoverPresentationController *popover = (UIPopoverPresentationController *)self;
+    BOOL hasAnchor = popover.sourceView != nil;
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    hasAnchor = hasAnchor || popover.barButtonItem != nil;
+#pragma clang diagnostic pop
+    if (@available(iOS 16.0, *)) {
+        hasAnchor = hasAnchor || popover.sourceItem != nil;
+    }
+    if (!hasAnchor) {
+        UIView *anchor = popover.presentingViewController.view ?: popover.containerView;
+        if (anchor != nil) {
+            CGRect bounds = anchor.bounds;
+            popover.sourceView = anchor;
+            popover.sourceRect = CGRectMake(CGRectGetMidX(bounds), CGRectGetMidY(bounds), 0, 0);
+            popover.permittedArrowDirections = 0;
+        }
+    }
+    [self hook_popoverPresentationTransitionWillBegin];
+}
+
 // Hook for UIUserInterfaceIdiom
 
 // - (long long) hook_userInterfaceIdiom {
@@ -334,6 +360,7 @@ bool menuWasCreated = false;
     
     [objc_getClass("_UIMenuBuilder") swizzleInstanceMethod:sel_getUid("initWithRootMenu:") withMethod:@selector(initWithRootMenuHook:)];
     [objc_getClass("IOSViewController") swizzleInstanceMethod:@selector(prefersPointerLocked) withMethod:@selector(hook_prefersPointerLocked)];
+    [objc_getClass("UIPopoverPresentationController") swizzleInstanceMethod:@selector(presentationTransitionWillBegin) withMethod:@selector(hook_popoverPresentationTransitionWillBegin)];
     // Set idiom to iPad
     // [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(userInterfaceIdiom) withMethod:@selector(hook_userInterfaceIdiom)];
     // [objc_getClass("UITraitCollection") swizzleInstanceMethod:@selector(userInterfaceIdiom) withMethod:@selector(hook_userInterfaceIdiom)];
