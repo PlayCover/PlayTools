@@ -18,6 +18,9 @@ public class CameraControlMouseEventAdapter: MouseEventAdapter {
     }
 
     public func handleMove(deltaX: CGFloat, deltaY: CGFloat) -> Bool {
+        if deltaX == 0 && deltaY == 0 {
+            return true
+        }
         let sensy = CGFloat(PlaySettings.shared.sensitivity * 0.6)
         let cgDx = deltaX * sensy,
             cgDy = -deltaY * sensy

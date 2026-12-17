@@ -33,9 +33,16 @@ class PlayInput {
 
         centre.addObserver(forName: NSNotification.Name(rawValue: "NSWindowDidBecomeKeyNotification"), object: nil,
             queue: main) { _ in
+            mode.setWindowActive(true)
             if mode.cursorHidden() {
                 AKInterface.shared!.warpCursor()
             }
+        }
+
+        centre.addObserver(forName: NSNotification.Name(rawValue: "NSWindowDidResignKeyNotification"), object: nil,
+            queue: main) { _ in
+            mode.setWindowActive(false)
+            ActionDispatcher.invalidateNonButtonActions()
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 5, qos: .utility) {
@@ -70,6 +77,9 @@ class PlayInput {
                 }
                 mouse.mouseInput?.scroll.valueChangedHandler = nil
                 mouse.mouseInput?.mouseMovedHandler = nil
+                if PlaySettings.shared.keymapping {
+                    mode.attachGCMouse(mouse)
+                }
             }
         }
     }

@@ -309,7 +309,7 @@ class CameraAction: Action {
         let centerX = data.transform.xCoord.absoluteX
         let centerY = data.transform.yCoord.absoluteY
         center = CGPoint(x: centerX, y: centerY)
-        swipeMove = SwipeAction(actionName: "Camera", keyName: key)
+        swipeMove = SwipeAction(actionName: "Camera", keyName: key, persistent: true)
         swipeScale1 = SwipeAction(actionName: "Zoom1", keyName: "ScrollWheel")
         swipeScale2 = SwipeAction(actionName: "Zoom2", keyName: "ScrollWheel")
         ActionDispatcher.register(key: key, handler: self.moveUpdated,
@@ -320,10 +320,11 @@ class CameraAction: Action {
                                   handler: CameraAction.dragUpdated)
     }
     func moveUpdated(_ deltaX: CGFloat, _ deltaY: CGFloat) {
-        swipeMove.move(from: {return center}, deltaX: deltaX, deltaY: deltaY)
+        swipeMove.move(from: { [weak self] in self?.center }, deltaX: deltaX, deltaY: deltaY)
     }
 
     func scaleUpdated(_ deltaX: CGFloat, _ deltaY: CGFloat) {
+        swipeMove.doLiftOff()
         let centerY = screen.height/2
         let centerX = screen.width/2
         swipeScale1.move(from: {
@@ -355,19 +356,54 @@ class CameraAction: Action {
 class SwipeAction: Action {
     var location: CGPoint = CGPoint.zero
     private var id: Int?
-    let timer = DispatchSource.makeTimerSource(flags: [], queue: PlayInput.touchQueue)
+    private var timer: DispatchSourceTimer?
+    private var timerSuspended = true
     private let actionName: String, keyName: String
-    init(actionName: String, keyName: String) {
+    private let persistent: Bool
+    private let edgeMargin: CGFloat = 20
+    private var pendingDeltaX: CGFloat = 0
+    private var pendingDeltaY: CGFloat = 0
+    private var lastFrom: (() -> CGPoint?)?
+    private var resetGeneration: UInt64 = 0
+
+    init(actionName: String, keyName: String, persistent: Bool = false) {
         self.actionName = actionName
         self.keyName = keyName
-        timer.schedule(deadline: DispatchTime.now() + 1, repeating: 0.1, leeway: DispatchTimeInterval.milliseconds(50))
-        timer.setEventHandler(qos: .userInteractive, handler: self.checkEnded)
-        timer.activate()
-        timer.suspend()
+        self.persistent = persistent
+        if !persistent {
+            let source = DispatchSource.makeTimerSource(flags: [], queue: PlayInput.touchQueue)
+            source.schedule(deadline: DispatchTime.now() + 1,
+                            repeating: 0.1,
+                            leeway: DispatchTimeInterval.milliseconds(50))
+            source.setEventHandler(qos: .userInteractive, handler: { [weak self] in
+                self?.checkEnded()
+            })
+            source.activate()
+            source.suspend()
+            self.timer = source
+            self.timerSuspended = true
+        }
     }
 
     deinit {
-        timer.cancel()
+        if let timer = timer {
+            if timerSuspended {
+                timer.resume()
+            }
+            timer.cancel()
+        }
+    }
+
+    private func resumeTimer() {
+        guard let timer = timer, timerSuspended else { return }
+        timer.resume()
+        timerSuspended = false
+    }
+
+    private func suspendTimer() {
+        guard let timer = timer, !timerSuspended else { return }
+        timer.suspend()
+        timerSuspended = true
     }
 
     func delay(_ delay: Double, closure: @escaping () -> Void) {
@@ -390,10 +426,32 @@ class SwipeAction: Action {
             }
         }
         self.lastCounter = self.counter
-     }
+    }
 
     private func checkXYOutOfWindow(coordX: CGFloat, coordY: CGFloat) -> Bool {
         return coordX < 0 || coordY < 0 || coordX > screen.width || coordY > screen.height
+    }
+
+    private func clampToSafeArea(_ point: CGPoint) -> CGPoint {
+        let width = screen.width
+        let height = screen.height
+        guard width > 0 && height > 0 else { return point }
+        let marginX = min(edgeMargin, width / 4)
+        let marginY = min(edgeMargin, height / 4)
+        return CGPoint(
+            x: min(max(point.x, marginX), width - marginX),
+            y: min(max(point.y, marginY), height - marginY)
+        )
+    }
+
+    private func isOutOfSafeArea(coordX: CGFloat, coordY: CGFloat) -> Bool {
+        let width = screen.width
+        let height = screen.height
+        guard width > 0 && height > 0 else { return false }
+        let marginX = min(edgeMargin, width / 4)
+        let marginY = min(edgeMargin, height / 4)
+        return coordX < marginX || coordY < marginY ||
+            coordX > width - marginX || coordY > height - marginY
     }
 
     /**
@@ -403,34 +461,85 @@ class SwipeAction: Action {
                                    nowX: CGFloat, nowY: CGFloat) -> CGFloat {
         var scaler = 1.0
         if predictX < 0 {
-            let scale =  (0 - nowX) / (predictX - nowX)
+            let scale = (0 - nowX) / (predictX - nowX)
             scaler = min(scaler, scale)
         } else if predictX > screen.width {
-            let scale =  (screen.width - nowX) / (predictX - nowX)
+            let scale = (screen.width - nowX) / (predictX - nowX)
             scaler = min(scaler, scale)
         }
 
         if predictY < 0 {
-            let scale =  (0 - nowY) / (predictY - nowY)
+            let scale = (0 - nowY) / (predictY - nowY)
             scaler = min(scaler, scale)
         } else if predictY > screen.height {
-            let scale =  (screen.height - nowY) / (predictY - nowY)
+            let scale = (screen.height - nowY) / (predictY - nowY)
             scaler = min(scaler, scale)
         }
         return scaler
     }
 
-    public func move(from: () -> CGPoint?, deltaX: CGFloat, deltaY: CGFloat) {
+    private func movePersistent(from: @escaping () -> CGPoint?, deltaX: CGFloat, deltaY: CGFloat) {
+        if cooldown {
+            pendingDeltaX += deltaX
+            pendingDeltaY += deltaY
+            lastFrom = from
+            return
+        }
+
+        if id == nil {
+            guard let start = from() else { return }
+            location = clampToSafeArea(start)
+            counter = 0
+            Toucher.touchcam(point: location, phase: UITouch.Phase.began, tid: &id,
+                             actionName: actionName, keyName: keyName)
+            guard id != nil else { return }
+        }
+
+        let targetX = location.x + deltaX
+        let targetY = location.y - deltaY
+
+        if isOutOfSafeArea(coordX: targetX, coordY: targetY) {
+            let clamped = clampToSafeArea(CGPoint(x: targetX, y: targetY))
+            if clamped != location {
+                // Move right up to the safe edge first (never overwriting an undelivered Began with Ended).
+                // If user later pans back inward, no reset is even needed; pushing outward triggers reset.
+                location = clamped
+                counter += 1
+                Toucher.touchcam(point: location, phase: UITouch.Phase.moved, tid: &id,
+                                 actionName: actionName, keyName: keyName)
+                return
+            }
+            doLiftOff(isEdgeReset: true)
+            pendingDeltaX += deltaX
+            pendingDeltaY += deltaY
+            lastFrom = from
+            return
+        }
+
+        location = CGPoint(x: targetX, y: targetY)
+        counter += 1
+        Toucher.touchcam(point: location, phase: UITouch.Phase.moved, tid: &id,
+                         actionName: actionName, keyName: keyName)
+    }
+
+    public func move(from: @escaping () -> CGPoint?, deltaX: CGFloat, deltaY: CGFloat) {
+        if deltaX == 0 && deltaY == 0 {
+            return
+        }
+        if persistent {
+            movePersistent(from: from, deltaX: deltaX, deltaY: deltaY)
+            return
+        }
         if id == nil {
             if cooldown {
                 return
             }
-            guard let start = from() else {return}
+            guard let start = from() else { return }
             location = start
             counter = 0
             Toucher.touchcam(point: location, phase: UITouch.Phase.began, tid: &id,
                              actionName: actionName, keyName: keyName)
-            timer.resume()
+            resumeTimer()
         } else {
             if shouldEdgeReset {
                 doLiftOff()
@@ -472,7 +581,13 @@ class SwipeAction: Action {
         }
     }
 
-    public func doLiftOff() {
+    public func doLiftOff(isEdgeReset: Bool = false) {
+        if !isEdgeReset {
+            pendingDeltaX = 0
+            pendingDeltaY = 0
+            lastFrom = nil
+            resetGeneration &+= 1
+        }
         if id == nil {
             return
         }
@@ -480,9 +595,21 @@ class SwipeAction: Action {
                          actionName: actionName, keyName: keyName)
         // Touch might somehow fail to end
         if id == nil {
-            timer.suspend()
-            delay(0.02) {
+            suspendTimer()
+            let gen = resetGeneration
+            let cooldownDuration = isEdgeReset ? 0.016 : 0.02
+            delay(cooldownDuration) { [weak self] in
+                guard let self = self else { return }
                 self.cooldown = false
+                guard self.persistent, gen == self.resetGeneration else { return }
+                if self.pendingDeltaX != 0 || self.pendingDeltaY != 0,
+                   let from = self.lastFrom {
+                    let moveDeltaX = self.pendingDeltaX
+                    let moveDeltaY = self.pendingDeltaY
+                    self.pendingDeltaX = 0
+                    self.pendingDeltaY = 0
+                    self.movePersistent(from: from, deltaX: moveDeltaX, deltaY: moveDeltaY)
+                }
             }
             cooldown = true
             shouldEdgeReset = false
@@ -490,7 +617,9 @@ class SwipeAction: Action {
     }
 
     func invalidate() {
-        PlayInput.touchQueue.async(execute: self.doLiftOff)
+        PlayInput.touchQueue.async { [weak self] in
+            self?.doLiftOff(isEdgeReset: false)
+        }
     }
 }
 
