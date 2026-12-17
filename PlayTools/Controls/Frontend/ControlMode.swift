@@ -27,6 +27,27 @@ public class ControlMode: Equatable {
     private var controllerAdapter: ControllerEventAdapter!
     private var keyWindowObserver: NSObjectProtocol?
 
+    private var isWindowActive = true
+    private var lastGCMouseEventNanos: UInt64 = 0
+    private var lastMoveWhen = DispatchTime.now()
+    private var lastMoveConsumed = true
+    private var pendingMovement = CGVector()
+    private var trailingFlushWorkItem: DispatchWorkItem?
+    private var minMoveInterval = DispatchTimeInterval.milliseconds(8)
+
+    public func setWindowActive(_ active: Bool) {
+        isWindowActive = active
+        if !active {
+            resetPendingMouseMove()
+        }
+    }
+
+    private func resetPendingMouseMove() {
+        trailingFlushWorkItem?.cancel()
+        trailingFlushWorkItem = nil
+        pendingMovement = CGVector()
+    }
+
     public func cursorHidden() -> Bool {
         return mouseAdapter?.cursorHidden() ?? false
     }
@@ -47,6 +68,7 @@ public class ControlMode: Equatable {
 
         // Mouse polling rate as high as 1000 causes issue to some games
         setupMouseMoved(maxPollingRate: 125)
+        setupGCMouse()
         setupMouseButtons()
 
         if PlaySettings.shared.resizableWindow {
@@ -139,32 +161,98 @@ public class ControlMode: Equatable {
         }
     }
 
-    private func setupMouseMoved(maxPollingRate: Int) {
-        let minMoveInterval =
-            DispatchTimeInterval.milliseconds(1000/maxPollingRate)
-        var lastMoveWhen = DispatchTime.now()
-        // Repeat the return value of last processed event
-        var consumed = true
-        var movement: CGVector = CGVector()
+    private func setupGCMouse() {
+        let centre = NotificationCenter.default
+        let main = OperationQueue.main
 
-        AKInterface.shared!.setupMouseMoved({deltaX, deltaY in
-            // limit move frequency
-            let now = DispatchTime.now()
-            movement.dy += deltaY
-            movement.dx += deltaX
-            if now < lastMoveWhen.advanced(by: minMoveInterval) {
-                return consumed
+        for mouse in GCMouse.mice() {
+            attachGCMouse(mouse)
+        }
+        centre.addObserver(forName: .GCMouseDidConnect, object: nil, queue: main) { [weak self] notification in
+            if let mouse = notification.object as? GCMouse {
+                self?.attachGCMouse(mouse)
             }
+        }
+        centre.addObserver(forName: .GCMouseDidBecomeCurrent, object: nil, queue: main) { [weak self] notification in
+            if let mouse = notification.object as? GCMouse {
+                self?.attachGCMouse(mouse)
+            }
+        }
+    }
 
-            lastMoveWhen = now
-            consumed = self.mouseAdapter.handleMove(deltaX: movement.dx, deltaY: movement.dy)
-            movement.dy = 0
-            movement.dx = 0
-            return consumed
+    func attachGCMouse(_ mouse: GCMouse) {
+        mouse.handlerQueue = .main
+        mouse.mouseInput?.mouseMovedHandler = { [weak self] _, deltaX, deltaY in
+            guard let self = self else { return }
+            guard deltaX != 0 || deltaY != 0 else { return }
+            guard self.controlMode == .cameraRotate, self.isWindowActive else { return }
+            self.lastGCMouseEventNanos = DispatchTime.now().uptimeNanoseconds
+            // GCMouseInput reports +Y as up; PlayTools NSEvent convention uses +Y as down.
+            _ = self.enqueueMouseMove(deltaX: CGFloat(deltaX), deltaY: -CGFloat(deltaY))
+        }
+    }
+
+    private func enqueueMouseMove(deltaX: CGFloat, deltaY: CGFloat) -> Bool {
+        if deltaX == 0 && deltaY == 0 {
+            return lastMoveConsumed
+        }
+        let now = DispatchTime.now()
+        pendingMovement.dx += deltaX
+        pendingMovement.dy += deltaY
+
+        let nextAllowed = lastMoveWhen.advanced(by: minMoveInterval)
+        if now < nextAllowed {
+            if trailingFlushWorkItem == nil {
+                let item = DispatchWorkItem { [weak self] in
+                    guard let self = self else { return }
+                    self.trailingFlushWorkItem = nil
+                    guard self.pendingMovement.dx != 0 || self.pendingMovement.dy != 0 else { return }
+                    let moveDeltaX = self.pendingMovement.dx
+                    let moveDeltaY = self.pendingMovement.dy
+                    self.pendingMovement = CGVector()
+                    self.lastMoveWhen = DispatchTime.now()
+                    self.lastMoveConsumed = self.mouseAdapter.handleMove(deltaX: moveDeltaX, deltaY: moveDeltaY)
+                }
+                trailingFlushWorkItem = item
+                DispatchQueue.main.asyncAfter(deadline: nextAllowed, execute: item)
+            }
+            return lastMoveConsumed
+        }
+
+        trailingFlushWorkItem?.cancel()
+        trailingFlushWorkItem = nil
+        lastMoveWhen = now
+        let moveDeltaX = pendingMovement.dx
+        let moveDeltaY = pendingMovement.dy
+        pendingMovement = CGVector()
+        lastMoveConsumed = mouseAdapter.handleMove(deltaX: moveDeltaX, deltaY: moveDeltaY)
+        return lastMoveConsumed
+    }
+
+    private func setupMouseMoved(maxPollingRate: Int) {
+        minMoveInterval = DispatchTimeInterval.milliseconds(1000 / maxPollingRate)
+        lastMoveWhen = DispatchTime.now()
+        lastMoveConsumed = true
+        pendingMovement = CGVector()
+
+        AKInterface.shared!.setupMouseMoved({ [weak self] deltaX, deltaY in
+            guard let self = self else { return false }
+            // When GCMouse is actively delivering raw unaccelerated deltas in camera mode,
+            // suppress duplicate accelerated NSEvent deltas while preserving trackpad fallback.
+            if self.controlMode == .cameraRotate {
+                let nowNanos = DispatchTime.now().uptimeNanoseconds
+                if self.lastGCMouseEventNanos != 0 &&
+                    nowNanos >= self.lastGCMouseEventNanos &&
+                    nowNanos - self.lastGCMouseEventNanos < 200_000_000 {
+                    return self.lastMoveConsumed
+                }
+            }
+            return self.enqueueMouseMove(deltaX: deltaX, deltaY: deltaY)
         })
     }
 
     public func set(_ mode: ControlModeLiteral) {
+        resetPendingMouseMove()
         let wasHidden = mouseAdapter?.cursorHidden() ?? false
         let first = mouseAdapter == nil
         keyboardAdapter = EventAdapters.keyboard(controlMode: mode)

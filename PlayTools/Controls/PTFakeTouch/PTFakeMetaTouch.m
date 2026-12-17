@@ -18,6 +18,8 @@
 static NSMutableArray *livingTouchAry;
 atomic_ullong reusageMask = ATOMIC_VAR_INIT(0);
 static CFRunLoopSourceRef source;
+static CGPoint pendingMovePoints[64];
+static BOOL hasPendingMove[64];
 
 NSLock *lock;
 
@@ -25,7 +27,7 @@ void eventSendCallback(void* info) {
     UIEvent *event = [[UIApplication sharedApplication] _touchesEvent];
     [event _clearTouches];
     // Step1: copy touches and record began touches and mark recyclable touches
-    NSMutableArray *begunTouchAry = [[NSMutableArray alloc] init];
+    NSMutableIndexSet *begunTouchIndices = [[NSMutableIndexSet alloc] init];
     [lock lock];
     [livingTouchAry enumerateObjectsUsingBlock:^(UITouch *aTouch, NSUInteger idx, BOOL *stop) {
         switch (aTouch.phase) {
@@ -33,9 +35,12 @@ void eventSendCallback(void* info) {
             case UITouchPhaseCancelled:
                 // set this bit to 1
                 atomic_fetch_or(&reusageMask, 1ull<<idx);
+                if (idx < 64) {
+                    hasPendingMove[idx] = NO;
+                }
                 break;
             case UITouchPhaseBegan:
-                [begunTouchAry addObject:aTouch];
+                [begunTouchIndices addIndex:idx];
                 break;
             default:
                 break;
@@ -47,17 +52,32 @@ void eventSendCallback(void* info) {
     // Step2: send event
     [[UIApplication sharedApplication] sendEvent:event];
 
-    // Step 3: change "began" touches to "moved"
-    // Do not let a "began" appear twice on a point
-    for (UITouch *touch in begunTouchAry) {
-        // Double check "began", because phase may have changed
+    // Step 3: change "began" touches to "moved" and flush any pending moved location
+    // Do not let a "began" appear twice on a point, and never drop startup micro-moves.
+    __block BOOL needsResignal = NO;
+    [lock lock];
+    [begunTouchIndices enumerateIndexesUsingBlock:^(NSUInteger idx, BOOL *stop) {
+        if (idx >= [livingTouchAry count]) {
+            return;
+        }
+        UITouch *touch = [livingTouchAry objectAtIndex:idx];
+        // Strict lock order: `lock` -> `@synchronized(touch)`
         @synchronized (touch) {
-            // Check condition needs to be synchronized too,
-            // otherwise phase might also change after condition met
             if ([touch phase] == UITouchPhaseBegan) {
+                if (idx < 64 && hasPendingMove[idx]) {
+                    [touch setLocationInWindow:pendingMovePoints[idx]];
+                    hasPendingMove[idx] = NO;
+                    needsResignal = YES;
+                }
                 [touch setPhaseAndUpdateTimestamp:UITouchPhaseMoved];
             }
         }
+    }];
+    [lock unlock];
+
+    if (needsResignal) {
+        CFRunLoopSourceSignal(source);
+        CFRunLoopWakeUp(CFRunLoopGetMain());
     }
 }
 
@@ -65,6 +85,7 @@ void eventSendCallback(void* info) {
 
 + (void)load {
     livingTouchAry = [[NSMutableArray alloc] init];
+    memset(hasPendingMove, 0, sizeof(hasPendingMove));
     CFRunLoopSourceContext context;
     memset(&context, 0, sizeof(CFRunLoopSourceContext));
     context.perform = eventSendCallback;
@@ -82,8 +103,8 @@ void eventSendCallback(void* info) {
         touch = [[UITouch alloc] initAtPoint:point inWindow:window onView:view];
         // Find and clear any 1 bit if possible
         if(atomic_load(&reusageMask) == 0){
-            pointId = [livingTouchAry count];
             [lock lock];
+            pointId = [livingTouchAry count];
         }else{
             // reuse previous ID
             pointId = 0;
@@ -104,23 +125,45 @@ void eventSendCallback(void* info) {
             // before we actually replace the UITouch
         }
         [livingTouchAry setObject:touch atIndexedSubscript:pointId];
+        if (pointId >= 0 && pointId < 64) {
+            hasPendingMove[pointId] = NO;
+        }
         [lock unlock];
     } else {
+        BOOL deferredMove = NO;
+        BOOL isEnded = NO;
+        [lock lock];
         touch = [livingTouchAry objectAtIndex:pointId];
-        if(touch.phase == UITouchPhaseBegan && phase == UITouchPhaseMoved) {
-            // previous touch began event not yet captured by runloop. Ignore this move
+        // Strict lock order: `lock` -> `@synchronized(touch)`
+        @synchronized (touch) {
+            if (touch.phase == UITouchPhaseBegan && phase == UITouchPhaseMoved) {
+                // Previous touch began event not yet captured by runloop.
+                // Queue latest location so eventSendCallback delivers it right after Began.
+                if (pointId >= 0 && pointId < 64) {
+                    pendingMovePoints[pointId] = point;
+                    hasPendingMove[pointId] = YES;
+                }
+                deferredMove = YES;
+            } else {
+                if ((phase == UITouchPhaseEnded || phase == UITouchPhaseCancelled) && pointId >= 0 && pointId < 64) {
+                    hasPendingMove[pointId] = NO;
+                }
+                [touch setLocationInWindow:point];
+                [touch setPhaseAndUpdateTimestamp:phase];
+                UITouchPhase actualPhase = [touch phase];
+                isEnded = (actualPhase == UITouchPhaseEnded || actualPhase == UITouchPhaseCancelled);
+            }
+        }
+        [lock unlock];
+        CFRunLoopSourceSignal(source);
+        CFRunLoopWakeUp(CFRunLoopGetMain());
+        if (deferredMove) {
             return pointId;
         }
-        @synchronized (touch) {
-            [touch setLocationInWindow:point];
-            [touch setPhaseAndUpdateTimestamp:phase];
-        }
+        return isEnded ? -1 : pointId;
     }
     CFRunLoopSourceSignal(source);
-    // Check on actual phase of touch
-    if([touch phase] == UITouchPhaseEnded || [touch phase] == UITouchPhaseCancelled) {
-        pointId = -1;
-    }
+    CFRunLoopWakeUp(CFRunLoopGetMain());
     return pointId;
 }
 @end
