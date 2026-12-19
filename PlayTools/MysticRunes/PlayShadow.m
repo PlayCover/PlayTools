@@ -9,6 +9,7 @@
 #import <objc/runtime.h>
 #import <UIKit/UIKit.h>
 #import <PlayTools/PlayTools-Swift.h>
+#import <GameController/GameController.h>
 
 __attribute__((visibility("hidden")))
 @interface PlayShadowLoader : NSObject
@@ -134,6 +135,15 @@ __attribute__((visibility("hidden")))
     [self pm_endfield_presentViewController:viewControllerToPresent animated:flag completion:completion];
 }
 
+- (GCControllerButtonInput *)pm_block_buttonForKeyCode:(GCKeyCode)keyCode {
+    if ([ControlModeBridge shouldBlockKeyCode:keyCode]) {
+        // NSLog(@"PC-DEBUG: [PlayShadow] blocked buttonForKeyCode");
+        return nil;
+    }
+    // NSLog(@"PC-DEBUG: [PlayShadow] allowed buttonForKeyCode");
+    return [self pm_block_buttonForKeyCode:keyCode];
+}
+
 // Class methods
 
 + (void) pm_return_2_with_completion_handler:(void (^)(NSInteger))completionHandler {
@@ -203,6 +213,9 @@ __attribute__((visibility("hidden")))
         [objc_getClass("KRDeclaredAgeRangeService") swizzleInstanceMethod:@selector(isAgeRangeRequestAvailable) withMethod:@selector(pm_return_false)];
     }
    
+    if (PlaySettings.shared.blockConflictingKeyPresses) {
+        [objc_getClass("GCKeyboardInput") swizzleInstanceMethod:@selector(buttonForKeyCode:) withMethod:@selector(pm_block_buttonForKeyCode:)];
+    }
 }
 
 + (void) loadJailbreakBypass {

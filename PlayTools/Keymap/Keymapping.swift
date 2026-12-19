@@ -15,9 +15,15 @@ class Keymapping {
     let bundleIdentifier = Bundle.main.infoDictionary?["CFBundleIdentifier"] as? String ?? ""
 
     private var keymapIdx: Int
+    // we'd expect that changing the keymap at a url is much less common than changing keymapIdx
+    private var cachedKeymap: (KeymappingData, URL)?
     public var currentKeymap: KeymappingData {
         get {
-            getKeymap(path: currentKeymapURL)
+            if cachedKeymap == nil || cachedKeymap!.1 != currentKeymapURL {
+                cachedKeymap = (getKeymap(path: currentKeymapURL), currentKeymapURL)
+            }
+
+            return cachedKeymap!.0
         }
         set {
             setKeymap(path: currentKeymapURL, map: newValue)
@@ -124,6 +130,12 @@ class Keymapping {
             if !keymapOrder.keys.contains(path) {
                 keymapConfig.keymapOrder.append(path)
                 keymapOrder[path] = getKeymap(path: path)
+            }
+
+            if let cachedKeymapURL = cachedKeymap?.1 {
+                if cachedKeymapURL == path {
+                    cachedKeymap = nil
+                }
             }
         } catch {
             print("[PlayTools] Keymapping encode failed.\n%@")

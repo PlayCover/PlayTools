@@ -137,9 +137,9 @@ class AKPlugin: NSObject, Plugin {
             if modifier.contains(.command) {
                 self.cmdPressed = true
                 return true
-            } else if self.cmdPressed {
-                self.cmdPressed = false
             }
+
+            self.cmdPressed = false
             return false
         }
         NSEvent.addLocalMonitorForEvents(matching: .keyDown, handler: { event in
@@ -265,7 +265,7 @@ class AKPlugin: NSObject, Plugin {
     }
 
     func setupScrollWheel(_ onMoved: @escaping (CGFloat, CGFloat) -> Bool) {
-        NSEvent.addLocalMonitorForEvents(matching: NSEvent.EventTypeMask.scrollWheel, handler: { event in
+        NSEvent.addLocalMonitorForEvents(matching: .scrollWheel, handler: { event in
             var deltaX = event.scrollingDeltaX, deltaY = event.scrollingDeltaY
             if !event.hasPreciseScrollingDeltas {
                 deltaX *= 16
