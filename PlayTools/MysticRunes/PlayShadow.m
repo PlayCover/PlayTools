@@ -213,7 +213,9 @@ __attribute__((visibility("hidden")))
         [objc_getClass("KRDeclaredAgeRangeService") swizzleInstanceMethod:@selector(isAgeRangeRequestAvailable) withMethod:@selector(pm_return_false)];
     }
    
-    [objc_getClass("GCKeyboardInput") swizzleInstanceMethod:@selector(buttonForKeyCode:) withMethod:@selector(pm_block_buttonForKeyCode:)];
+    if (PlaySettings.shared.blockConflictingKeyPresses) {
+        [objc_getClass("GCKeyboardInput") swizzleInstanceMethod:@selector(buttonForKeyCode:) withMethod:@selector(pm_block_buttonForKeyCode:)];
+    }
 }
 
 + (void) loadJailbreakBypass {
