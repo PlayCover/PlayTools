@@ -215,6 +215,10 @@ public class ActionDispatcher {
         }
         return false
     }
+
+    static public func containsButtonHandler(forKey key: String) -> Bool {
+        return buttonHandlers[key] != nil
+    }
 }
 
 private final class AtomicHandler: AtomicReference {

@@ -222,6 +222,30 @@ public class ControlMode: Equatable {
         rhs.controlMode == lhs.controlMode
     }
 
+    public static func isMouseHidden() -> Bool {
+        return ControlMode.mode.mouseAdapter?.cursorHidden() ?? false
+    }
+}
+
+@objc class ControlModeBridge: NSObject {
+    public static func shouldBlockKeypresses() -> Bool {
+        ControlMode.isMouseHidden()
+    }
+    @objc public static func shouldBlockKeyCode(_ keyCode: GCKeyCode) -> Bool {
+        guard shouldBlockKeypresses() else {
+            return false
+        }
+
+        var currentKeymapContainsKey = false
+
+        if let keyName = KeyCodeNames.keyCodes[keyCode.rawValue] {
+            if ActionDispatcher.containsButtonHandler(forKey: keyName) {
+                currentKeymapContainsKey = true
+            }
+        }
+
+        return currentKeymapContainsKey
+    }
 }
 
 extension NSNotification.Name {
