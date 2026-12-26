@@ -5,6 +5,10 @@
 
 #include <Foundation/Foundation.h>
 #include <errno.h>
+#include <mach/mach.h>
+#include <mach-o/dyld.h>
+#include <mach-o/loader.h>
+#include <mach-o/nlist.h>
 #include <sys/sysctl.h>
 
 #import "PlayLoader.h"
@@ -215,54 +219,114 @@ DYLD_INTERPOSE(pt_SecKeyCreateRandomKey, SecKeyCreateRandomKey)
 DYLD_INTERPOSE(pt_SecKeyGeneratePair, SecKeyGeneratePair)
 
 static uint8_t ue_status = 0;
+static int (*orig_open)(const char *, int, ...) = open;
+static int (*orig_stat)(const char *, struct stat *) = stat;
+static int (*orig_access)(const char *, int) = access;
+static int (*orig_rename)(const char *, const char *) = rename;
+static int (*orig_unlink)(const char *) = unlink;
 
 static char const* ue_fix_filename(char const* filename) {
+    if (ue_status != 2 || filename == NULL) return filename;
     static char UE_PATTERN[1024] = "//Users/";
-    getlogin_r(UE_PATTERN + 8, sizeof(UE_PATTERN) - 8);
-    
-    char const* p = filename;
-    if (ue_status == 2) {
-        char const* last_p = p;
-        while ((p = strstr(p, UE_PATTERN))) {
-            last_p = ++p;
-        }
-        
-        return last_p;
-    }
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ getlogin_r(UE_PATTERN + 8, sizeof(UE_PATTERN) - 8); });
 
-    return p;
+    char const* p = filename, *last_p = p;
+    while ((p = strstr(p, UE_PATTERN))) {
+        last_p = ++p;
+    }
+    return last_p;
 }
 
-static int pt_open(char const* restrict filename, int oflag, ... ) {
+static int pt_open(char const* restrict filename, int oflag, ...) {
     filename = ue_fix_filename(filename);
-
-    if (oflag == O_CREAT) {
-        int mod;
+    if ((oflag & O_CREAT) != 0) {
         va_list ap;
         va_start(ap, oflag);
-        mod = va_arg(ap, int);
+        mode_t mod = (mode_t)va_arg(ap, int);
         va_end(ap);
-
-        return open(filename, O_CREAT, mod);
+        return orig_open(filename, oflag, mod);
     }
-
-    return open(filename, oflag);
+    return orig_open(filename, oflag);
 }
 
 static int pt_stat(char const* restrict path, struct stat* restrict buf) {
-    return stat(ue_fix_filename(path), buf);
+    return orig_stat(ue_fix_filename(path), buf);
 }
 
 static int pt_access(char const* path, int mode) {
-    return access(ue_fix_filename(path), mode);
+    return orig_access(ue_fix_filename(path), mode);
 }
 
 static int pt_rename(char const* restrict old_name, char const* restrict new_name) {
-    return rename(ue_fix_filename(old_name), ue_fix_filename(new_name));
+    return orig_rename(ue_fix_filename(old_name), ue_fix_filename(new_name));
 }
 
 static int pt_unlink(char const* path) {
-    return unlink(ue_fix_filename(path));
+    return orig_unlink(ue_fix_filename(path));
+}
+
+static void ue_rebind_image(const struct mach_header *mh, intptr_t slide) {
+    Dl_info self_info;
+    if (!mh || mh->magic != MH_MAGIC_64 || (dladdr((void *)pt_open, &self_info) && self_info.dli_fbase == mh)) return;
+
+    const struct mach_header_64 *hdr = (const struct mach_header_64 *)mh;
+    const struct segment_command_64 *linkedit = NULL;
+    const struct symtab_command *symtab_cmd = NULL;
+    const struct dysymtab_command *dysym_cmd = NULL;
+    uintptr_t cur = (uintptr_t)(hdr + 1);
+    for (uint32_t i = 0; i < hdr->ncmds; i++, cur += ((const struct load_command *)cur)->cmdsize) {
+        const struct load_command *cmd = (const struct load_command *)cur;
+        if (cmd->cmd == LC_SEGMENT_64 && !strcmp(((const struct segment_command_64 *)cmd)->segname, SEG_LINKEDIT)) {
+            linkedit = (const struct segment_command_64 *)cmd;
+        } else if (cmd->cmd == LC_SYMTAB) {
+            symtab_cmd = (const struct symtab_command *)cmd;
+        } else if (cmd->cmd == LC_DYSYMTAB) {
+            dysym_cmd = (const struct dysymtab_command *)cmd;
+        }
+    }
+    if (!linkedit || !symtab_cmd || !dysym_cmd || !dysym_cmd->nindirectsyms) return;
+
+    uintptr_t base = (uintptr_t)slide + linkedit->vmaddr - linkedit->fileoff;
+    const struct nlist_64 *syms = (const struct nlist_64 *)(base + symtab_cmd->symoff);
+    const char *strs = (const char *)(base + symtab_cmd->stroff);
+    const uint32_t *ind = (const uint32_t *)(base + dysym_cmd->indirectsymoff);
+    const char *names[] = { "_open", "_stat", "_access", "_rename", "_unlink" };
+    void *funcs[] = { (void *)pt_open, (void *)pt_stat, (void *)pt_access, (void *)pt_rename, (void *)pt_unlink };
+
+    cur = (uintptr_t)(hdr + 1);
+    for (uint32_t i = 0; i < hdr->ncmds; i++, cur += ((const struct load_command *)cur)->cmdsize) {
+        const struct segment_command_64 *seg = (const struct segment_command_64 *)cur;
+        if (seg->cmd != LC_SEGMENT_64 || (strcmp(seg->segname, SEG_DATA) && strcmp(seg->segname, "__DATA_CONST"))) continue;
+        const struct section_64 *sects = (const struct section_64 *)(seg + 1);
+        for (uint32_t s = 0; s < seg->nsects; s++) {
+            uint32_t type = sects[s].flags & SECTION_TYPE;
+            if (type != S_LAZY_SYMBOL_POINTERS && type != S_NON_LAZY_SYMBOL_POINTERS) continue;
+            void **ptrs = (void **)((uintptr_t)slide + sects[s].addr);
+            const uint32_t *idx = ind + sects[s].reserved1;
+            BOOL writable = NO;
+            for (size_t k = 0, n = sects[s].size / sizeof(void *); k < n; k++) {
+                uint32_t si = idx[k];
+                if ((si & (INDIRECT_SYMBOL_ABS | INDIRECT_SYMBOL_LOCAL)) || si >= symtab_cmd->nsyms) continue;
+                uint32_t off = syms[si].n_un.n_strx;
+                if (!off || off >= symtab_cmd->strsize) continue;
+                for (int r = 0; r < 5; r++) {
+                    if (strcmp(strs + off, names[r]) == 0) {
+                        if (!writable) {
+                            if (vm_protect(mach_task_self(), (vm_address_t)ptrs, sects[s].size, FALSE,
+                                           VM_PROT_READ | VM_PROT_WRITE | VM_PROT_COPY) != KERN_SUCCESS) {
+                                k = n;
+                                break;
+                            }
+                            writable = YES;
+                        }
+                        ptrs[k] = funcs[r];
+                        break;
+                    }
+                }
+            }
+        }
+    }
 }
 
 static NSMutableDictionary *thread_sleep_counters = nil;
@@ -320,11 +384,6 @@ static int pt_usleep(useconds_t time) {
 }
 
 
-DYLD_INTERPOSE(pt_open, open)
-DYLD_INTERPOSE(pt_stat, stat)
-DYLD_INTERPOSE(pt_access, access)
-DYLD_INTERPOSE(pt_rename, rename)
-DYLD_INTERPOSE(pt_unlink, unlink)
 DYLD_INTERPOSE(pt_usleep, usleep)
 
 @implementation PlayLoader
@@ -332,10 +391,9 @@ DYLD_INTERPOSE(pt_usleep, usleep)
 static void __attribute__((constructor)) initialize(void) {
     [PlayCover launch];
     
-    if (ue_status == 0) {
-        if (PlayInfo.isUnrealEngine) {
-            ue_status = 2;
-        }
+    if (ue_status == 0 && PlayInfo.isUnrealEngine) {
+        ue_status = 2;
+        _dyld_register_func_for_add_image(ue_rebind_image);
     }
     
     if (ue_status == 2) {
