@@ -26,16 +26,23 @@ class Keymapping {
 
     private let baseKeymapURL: URL
     private let configURL: URL
-    private var keymapOrder: [URL: KeymappingData] = [:]
 
     public var keymapConfig: KeymapConfig {
         get {
             do {
                 let data = try Data(contentsOf: configURL)
-                return try PropertyListDecoder().decode(KeymapConfig.self, from: data)
+                let config = try PropertyListDecoder().decode(KeymapConfig.self, from: data)
+                if !config.keymapOrder.isEmpty {
+                    return config
+                }
+                return defaultConfig()
             } catch {
                 print("[PlayTools] Failed to decode config url.\n%@")
-                return resetConfig()
+                let fallback = defaultConfig()
+                if (error as? CocoaError)?.code == .fileReadNoSuchFile {
+                    self.keymapConfig = fallback
+                }
+                return fallback
             }
         }
         set {
@@ -44,7 +51,7 @@ class Keymapping {
 
             do {
                 let data = try encoder.encode(newValue)
-                try data.write(to: configURL)
+                try data.write(to: configURL, options: .atomic)
             } catch {
                 print("[PlayTools] Keymapping encode failed.\n%@")
             }
@@ -52,15 +59,16 @@ class Keymapping {
     }
 
     public var currentKeymapURL: URL {
-        keymapConfig.keymapOrder[keymapIdx]
+        let order = keymapConfig.keymapOrder
+        return order[order.indices.contains(keymapIdx) ? keymapIdx : 0]
     }
 
     public var currentKeymapName: String {
         currentKeymapURL.deletingPathExtension().lastPathComponent
     }
 
-    init() {
-        baseKeymapURL = URL(fileURLWithPath: "/Users/\(NSUserName())/Library/Containers/io.playcover.PlayCover")
+    init(directory: URL? = nil) {
+        baseKeymapURL = directory ?? URL(fileURLWithPath: "/Users/\(NSUserName())/Library/Containers/io.playcover.PlayCover")
             .appendingPathComponent("Keymapping")
             .appendingPathComponent(bundleIdentifier)
 
@@ -87,17 +95,10 @@ class Keymapping {
             }
         }
 
-        keymapOrder.removeAll()
-
-        for keymap in keymapConfig.keymapOrder {
-            keymapOrder[keymap] = getKeymap(path: keymap)
-        }
-
-        if let defaultKmIdx = keymapOrder.keys.firstIndex(of: keymapConfig.defaultKm) {
-            keymapIdx = keymapOrder.distance(from: keymapOrder.startIndex, to: defaultKmIdx)
-        } else {
-            setKeymap(path: keymapConfig.defaultKm, map: KeymappingData(bundleIdentifier: bundleIdentifier))
-            loadKeymapData()
+        let config = keymapConfig
+        keymapIdx = config.keymapOrder.firstIndex(of: config.defaultKm) ?? 0
+        for path in config.keymapOrder {
+            _ = getKeymap(path: path)
         }
     }
 
@@ -108,9 +109,11 @@ class Keymapping {
             return map
         } catch {
             print("[PlayTools] Keymapping decode failed.\n%@")
+            if (error as? CocoaError)?.code == .fileReadNoSuchFile {
+                return resetKeymap(path: path)
+            }
+            return KeymappingData(bundleIdentifier: bundleIdentifier)
         }
-
-        return resetKeymap(path: path)
     }
 
     private func setKeymap(path: URL, map: KeymappingData) {
@@ -119,38 +122,31 @@ class Keymapping {
 
         do {
             let data = try encoder.encode(map)
-            try data.write(to: path)
-
-            if !keymapOrder.keys.contains(path) {
-                keymapConfig.keymapOrder.append(path)
-                keymapOrder[path] = getKeymap(path: path)
-            }
+            try data.write(to: path, options: .atomic)
         } catch {
             print("[PlayTools] Keymapping encode failed.\n%@")
         }
     }
 
     public func nextKeymap() {
-        keymapIdx = (keymapIdx + 1) % keymapOrder.count
+        keymapIdx = (keymapIdx + 1) % keymapConfig.keymapOrder.count
     }
 
     public func previousKeymap() {
-        keymapIdx = (keymapIdx - 1 + keymapOrder.count) % keymapOrder.count
+        let count = keymapConfig.keymapOrder.count
+        keymapIdx = (keymapIdx - 1 + count) % count
     }
 
     @discardableResult
     public func resetKeymap(path: URL) -> KeymappingData {
-        setKeymap(path: path, map: KeymappingData(bundleIdentifier: bundleIdentifier))
-        return getKeymap(path: path)
+        let fallback = KeymappingData(bundleIdentifier: bundleIdentifier)
+        setKeymap(path: path, map: fallback)
+        return fallback
     }
 
-    @discardableResult
-    private func resetConfig() -> KeymapConfig {
+    private func defaultConfig() -> KeymapConfig {
         let defaultURL = constructKeymapPath(name: "default")
-
-        keymapConfig = KeymapConfig(defaultKm: defaultURL, keymapOrder: [defaultURL])
-
-        return keymapConfig
+        return KeymapConfig(defaultKm: defaultURL, keymapOrder: [defaultURL])
     }
 
 }
