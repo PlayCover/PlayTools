@@ -55,6 +55,8 @@ let settings = PlaySettings.shared
             return "J522AP"
         case "iPad14,5":
             return "A2436"
+        case "iPad15,5":
+            return "J637AP"
         case "iPad16,6":
             return "A2925"
         case "iPhone14,3":
