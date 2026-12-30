@@ -12,6 +12,24 @@ public class PlayCover: NSObject {
     var menuController: MenuController?
 
     @objc static public func launch() {
+        if PlayInfo.needsNativeStartup {
+            NotificationCenter.default.addObserver(shared, selector: #selector(startAfterLaunch),
+                                                   name: UIApplication.didFinishLaunchingNotification, object: nil)
+            return
+        }
+        startServices()
+    }
+
+    @objc private func startAfterLaunch() {
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didFinishLaunchingNotification, object: nil)
+        Self.startServices()
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            scene.sizeRestrictions?.minimumSize = .zero
+            scene.sizeRestrictions?.maximumSize = CGSize(width: .max, height: .max)
+        }
+    }
+
+    private static func startServices() {
         quitWhenClose()
         AKInterface.initialize()
         UserPluginLoader.initialize()

@@ -6,6 +6,11 @@
 import Foundation
 
 class PlayInfo: NSObject {
+    // This Unity client recurses in KVO if window services start before UIKit.
+    @objc static var needsNativeStartup: Bool {
+        Bundle.main.bundleIdentifier == "com.proximabeta.nikke"
+    }
+
     static var isLauncherInstalled: Bool {
         return AKInterface.shared!
             .urlForApplicationWithBundleIdentifier("io.playcover.PlayCover") != nil
