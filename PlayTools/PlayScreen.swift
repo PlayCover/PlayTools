@@ -132,7 +132,8 @@ public class PlayScreen: NSObject {
     }
 
     @objc public var screenRect: CGRect {
-        return UIScreen.main.bounds
+        let bounds = UIScreen.main.bounds
+        return PlayInfo.needsNativeStartup ? Self.boundsResizable(bounds) : bounds
     }
 
     var width: CGFloat {

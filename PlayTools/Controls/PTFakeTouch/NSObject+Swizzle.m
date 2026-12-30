@@ -157,7 +157,7 @@ __attribute__((visibility("hidden")))
     return NO;
 }
 
-- (void) hook_setCurrentSubscription:(VSSubscription *)currentSubscription {
+- (void) hook_setCurrentSubscription:(id)currentSubscription {
     // do nothing
 }
 
@@ -255,6 +255,15 @@ bool menuWasCreated = false;
 
 @implementation PTSwizzleLoader
 + (void)load {
+    if ([PlayInfo needsNativeStartup]) {
+        [objc_getClass("_UIApplicationInfoParser") swizzleInstanceMethod:NSSelectorFromString(@"requiresFullScreen") withMethod:@selector(hook_requiresFullScreen)];
+    } else {
+        [self installDisplayHooks];
+    }
+    [self installInputHooks];
+}
+
++ (void)installDisplayHooks {
     // This might need refactor soon
     if(@available(iOS 16.3, *)) {
         if ([[PlaySettings shared] resizableWindow]) {
@@ -332,6 +341,9 @@ bool menuWasCreated = false;
             }
     }
     
+}
+
++ (void)installInputHooks {
     [objc_getClass("_UIMenuBuilder") swizzleInstanceMethod:sel_getUid("initWithRootMenu:") withMethod:@selector(initWithRootMenuHook:)];
     [objc_getClass("IOSViewController") swizzleInstanceMethod:@selector(prefersPointerLocked) withMethod:@selector(hook_prefersPointerLocked)];
     // Set idiom to iPad
